@@ -1,0 +1,96 @@
+package com.badlogic.metalSlug;
+
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector3;
+
+
+public class SimpleGame extends ApplicationAdapter {
+  
+
+   private OrthographicCamera camera;
+   private Player gato;
+   public SpriteBatch batch;
+   public Texture imagemGatoFrente;
+   public Texture imagemGatoTras;
+
+   @Override
+   public void create() {
+      // create the camera and the SpriteBatch
+      camera = new OrthographicCamera();
+      camera.setToOrtho(false, 800, 480);
+      batch = new SpriteBatch();
+
+      imagemGatoFrente = new Texture("assets/gatoFrente.png");
+      imagemGatoTras = new Texture("assets/gatoTras.png");
+      // create a Rectangle to logically represent the bucket //gatoe
+      gato = new Player(800/2-64/2, 20, 64, 64);
+      
+      // create the raindrops array and spawn the first raindrop
+   }
+
+
+   @Override
+   public void render() {
+
+      Gdx.gl.glClearColor(0, 0, 0.2f, 1);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+      // tell the camera to update its matrices.
+      camera.update();
+
+      // tell the SpriteBatch to render in the
+      // coordinate system specified by the camera.
+      batch.setProjectionMatrix(camera.combined);
+
+      // begin a new batch and draw all drops
+      batch.begin();
+      
+      gato.desenhaGato(batch);
+      batch.end();
+      
+
+      // process user input
+      if(Gdx.input.isTouched()) {
+         Vector3 touchPos = new Vector3();
+         touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
+         camera.unproject(touchPos);
+         gato.x = touchPos.x - 64 / 2;
+         //System.out.println("Mouse");
+      }
+      if(Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)){
+         gato.setImagem(imagemGatoTras);
+         gato.x -= 200 * Gdx.graphics.getDeltaTime();
+      } 
+
+      if(Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)){
+         gato.setImagem(imagemGatoFrente);
+         gato.x += 200 * Gdx.graphics.getDeltaTime();
+      } 
+
+      if(Gdx.input.isKeyPressed(Keys.UP) || Gdx.input.isKeyPressed(Keys.W)){
+         gato.y += 200 * Gdx.graphics.getDeltaTime();
+      }
+
+      if(Gdx.input.isKeyPressed(Keys.DOWN) || Gdx.input.isKeyPressed(Keys.S)){
+         gato.y -= 200 * Gdx.graphics.getDeltaTime();
+      }
+
+      
+
+      // make sure the bucket stays within the screen bounds //BALDE
+      gato.limite();
+   }
+
+   @Override
+   public void dispose() {
+      gato.fechaimagem();
+      batch.dispose();
+   }
+}
