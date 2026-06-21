@@ -1,0 +1,209 @@
+
+soldier.png
+size: 2048, 128
+format: RGBA8888
+filter: Nearest, Nearest
+repeat: none
+death-1-4
+  rotate: false
+  xy: 502, 51
+  size: 24, 35
+  orig: 24, 35
+  offset: 0, 0
+  index: -1
+death-1-5
+  rotate: false
+  xy: 336, 52
+  size: 27, 34
+  orig: 27, 34
+  offset: 0, 0
+  index: -1
+death-1-6
+  rotate: false
+  xy: 365, 53
+  size: 27, 33
+  orig: 27, 33
+  offset: 0, 0
+  index: -1
+death-1-7
+  rotate: false
+  xy: 528, 55
+  size: 27, 31
+  orig: 27, 31
+  offset: 0, 0
+  index: -1
+death-1-8
+  rotate: false
+  xy: 866, 55
+  size: 27, 27
+  orig: 27, 27
+  offset: 0, 0
+  index: -1
+death-1-9
+  rotate: false
+  xy: 895, 60
+  size: 26, 22
+  orig: 26, 22
+  offset: 0, 0
+  index: -1
+death-1-10
+  rotate: false
+  xy: 954, 64
+  size: 28, 18
+  orig: 28, 18
+  offset: 0, 0
+  index: -1
+idle-4
+  rotate: false
+  xy: 307, 51
+  size: 27, 35
+  orig: 27, 35
+  offset: 0, 0
+  index: -1
+knifing-10
+  rotate: false
+  xy: 1170, 94
+  size: 45, 32
+  orig: 45, 32
+  offset: 0, 0
+  index: -1
+knifing-11
+  rotate: false
+  xy: 180, 94
+  size: 51, 32
+  orig: 51, 32
+  offset: 0, 0
+  index: -1
+knifing-12
+  rotate: false
+  xy: 233, 92
+  size: 48, 34
+  orig: 48, 34
+  offset: 0, 0
+  index: -1
+knifing-2
+  rotate: false
+  xy: 608, 50
+  size: 23, 36
+  orig: 23, 36
+  offset: 0, 0
+  index: -1
+knifing-3
+  rotate: false
+  xy: 583, 51
+  size: 23, 35
+  orig: 23, 35
+  offset: 0, 0
+  index: -1
+knifing-4
+  rotate: false
+  xy: 557, 52
+  size: 24, 34
+  orig: 24, 34
+  offset: 0, 0
+  index: -1
+knifing-5
+  rotate: false
+  xy: 394, 53
+  size: 26, 33
+  orig: 26, 33
+  offset: 0, 0
+  index: -1
+knifing-6
+  rotate: false
+  xy: 276, 54
+  size: 29, 32
+  orig: 29, 32
+  offset: 0, 0
+  index: -1
+knifing-7
+  rotate: false
+  xy: 1997, 94
+  size: 31, 32
+  orig: 31, 32
+  offset: 0, 0
+  index: -1
+knifing-8
+  rotate: false
+  xy: 1964, 94
+  size: 31, 32
+  orig: 31, 32
+  offset: 0, 0
+  index: -1
+knifing-9
+  rotate: false
+  xy: 1930, 94
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+running-1
+  rotate: false
+  xy: 844, 46
+  size: 20, 41
+  orig: 20, 41
+  offset: 0, 0
+  index: -1
+running-2
+  rotate: false
+  xy: 801, 45
+  size: 20, 41
+  orig: 20, 41
+  offset: 0, 0
+  index: -1
+running-3
+  rotate: false
+  xy: 754, 45
+  size: 22, 41
+  orig: 22, 41
+  offset: 0, 0
+  index: -1
+running-4
+  rotate: false
+  xy: 189, 51
+  size: 26, 41
+  orig: 26, 41
+  offset: 0, 0
+  index: -1
+running-5
+  rotate: false
+  xy: 219, 10
+  size: 24, 41
+  orig: 24, 41
+  offset: 0, 0
+  index: -1
+running-6
+  rotate: false
+  xy: 730, 45
+  size: 22, 41
+  orig: 22, 41
+  offset: 0, 0
+  index: -1
+scared-1
+  rotate: false
+  xy: 139, 3
+  size: 28, 38
+  orig: 28, 38
+  offset: 0, 0
+  index: -1
+scared-2
+  rotate: false
+  xy: 877, 84
+  size: 41, 42
+  orig: 41, 42
+  offset: 0, 0
+  index: -1
+scared-11
+  rotate: false
+  xy: 2, 83
+  size: 43, 43
+  orig: 43, 43
+  offset: 0, 0
+  index: -1
+scared-12
+  rotate: false
+  xy: 2, 2
+  size: 43, 35
+  orig: 43, 35
+  offset: 0, 0
+  index: -1

@@ -8,7 +8,10 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.metalSlug.inimigo.Inimigo;
+import com.badlogic.metalSlug.inimigo.TexturaInimigo;
 
 
 public class SimpleGame extends ApplicationAdapter {
@@ -19,20 +22,21 @@ public class SimpleGame extends ApplicationAdapter {
    public SpriteBatch batch;
    public Texture imagemGatoFrente;
    public Texture imagemGatoTras;
+   public Inimigo inimigo;
+   public TexturaInimigo texturaInimigo;
+   public float tempo;
 
    @Override
    public void create() {
-      // create the camera and the SpriteBatch
       camera = new OrthographicCamera();
       camera.setToOrtho(false, 800, 480);
+      gato = new Player(800/2-64/2, 20, 64, 64);
       batch = new SpriteBatch();
-
       imagemGatoFrente = new Texture("assets/gatoFrente.png");
       imagemGatoTras = new Texture("assets/gatoTras.png");
-      // create a Rectangle to logically represent the bucket //gatoe
-      gato = new Player(800/2-64/2, 20, 64, 64);
-      
-      // create the raindrops array and spawn the first raindrop
+      inimigo = new Inimigo(100, 100, 64, 64);
+      texturaInimigo = new TexturaInimigo();
+      tempo = 0f;
    }
 
 
@@ -42,27 +46,25 @@ public class SimpleGame extends ApplicationAdapter {
       Gdx.gl.glClearColor(0, 0, 0.2f, 1);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-      // tell the camera to update its matrices.
       camera.update();
 
-      // tell the SpriteBatch to render in the
-      // coordinate system specified by the camera.
       batch.setProjectionMatrix(camera.combined);
+      tempo += Gdx.graphics.getDeltaTime();
+      TextureRegion texturaatual = texturaInimigo.getAnimacaoAndando().getKeyFrame(tempo, true);
 
-      // begin a new batch and draw all drops
       batch.begin();
       
       gato.desenhaGato(batch);
-      batch.end();
-      
 
-      // process user input
+      inimigo.desenhaInimigo(batch, texturaatual);
+      inimigo.setX(inimigo.getX() + 1.0f);
+      batch.end();
+
       if(Gdx.input.isTouched()) {
          Vector3 touchPos = new Vector3();
          touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
          camera.unproject(touchPos);
          gato.x = touchPos.x - 64 / 2;
-         //System.out.println("Mouse");
       }
       if(Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)){
          gato.setImagem(imagemGatoTras);
@@ -82,9 +84,6 @@ public class SimpleGame extends ApplicationAdapter {
          gato.y -= 200 * Gdx.graphics.getDeltaTime();
       }
 
-      
-
-      // make sure the bucket stays within the screen bounds //BALDE
       gato.limite();
    }
 
@@ -92,5 +91,10 @@ public class SimpleGame extends ApplicationAdapter {
    public void dispose() {
       gato.fechaimagem();
       batch.dispose();
+   }
+
+   @Override
+   public void resize(int width, int height) {
+      batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
    }
 }
