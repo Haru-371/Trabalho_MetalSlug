@@ -3,15 +3,11 @@ package com.badlogic.metalSlug;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector3;
 import com.badlogic.metalSlug.inimigo.Inimigo;
-import com.badlogic.metalSlug.inimigo.TexturaInimigo;
+import com.badlogic.gdx.utils.Array;
 
 
 public class SimpleGame extends ApplicationAdapter {
@@ -20,11 +16,9 @@ public class SimpleGame extends ApplicationAdapter {
    private OrthographicCamera camera;
    private Player gato;
    public SpriteBatch batch;
-   public Texture imagemGatoFrente;
-   public Texture imagemGatoTras;
    public Inimigo inimigo;
-   public TexturaInimigo texturaInimigo;
    public float tempo;
+   public Array<Inimigo> inimigos;
 
    @Override
    public void create() {
@@ -32,60 +26,52 @@ public class SimpleGame extends ApplicationAdapter {
       camera.setToOrtho(false, 800, 480);
       gato = new Player(800/2-64/2, 20, 64, 64);
       batch = new SpriteBatch();
-      imagemGatoFrente = new Texture("assets/gatoFrente.png");
-      imagemGatoTras = new Texture("assets/gatoTras.png");
-      inimigo = new Inimigo(100, 100, 64, 64);
-      texturaInimigo = new TexturaInimigo();
+      inimigo = new Inimigo(100, 100, 28, 39);
       tempo = 0f;
+      inimigos = new Array<Inimigo>(5);
+      criaçãoarrayinimigos();
    }
 
+   public void criaçãoarrayinimigos() {
+      for (int i = 0; i < 5; i++) {
+         Inimigo inimigo = new Inimigo(100 + (i * 100), 100, 28, 39);
+         inimigos.add(inimigo);
+      }
+   }
 
    @Override
    public void render() {
-
+      //limpa a tela
       Gdx.gl.glClearColor(0, 0, 0.2f, 1);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
       camera.update();
-
       batch.setProjectionMatrix(camera.combined);
-      tempo += Gdx.graphics.getDeltaTime();
-      TextureRegion texturaatual = texturaInimigo.getAnimacaoAndando().getKeyFrame(tempo, true);
 
+      tempo += Gdx.graphics.getDeltaTime();
+
+      //movimentação do player
+      gato.movimentacaoPlayer();
+      gato.limite();
+
+      
+      
       batch.begin();
       
       gato.desenhaGato(batch);
 
-      inimigo.desenhaInimigo(batch, texturaatual);
-      inimigo.setX(inimigo.getX() + 1.0f);
+      inimigos.get(0).recebeDano(tempo, batch);
+      inimigos.get(1).andar(tempo, batch);
+      inimigos.get(2).atacar(tempo, batch);
+      inimigos.get(3).parado(tempo, batch);
+      inimigos.get(4).assustar(tempo, batch);
+      
+      
       batch.end();
 
-      if(Gdx.input.isTouched()) {
-         Vector3 touchPos = new Vector3();
-         touchPos.set(Gdx.input.getX(), Gdx.input.getY(), 0);
-         camera.unproject(touchPos);
-         gato.x = touchPos.x - 64 / 2;
-      }
-      if(Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)){
-         gato.setImagem(imagemGatoTras);
-         gato.x -= 200 * Gdx.graphics.getDeltaTime();
-      } 
-
-      if(Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)){
-         gato.setImagem(imagemGatoFrente);
-         gato.x += 200 * Gdx.graphics.getDeltaTime();
-      } 
-
-      if(Gdx.input.isKeyPressed(Keys.UP) || Gdx.input.isKeyPressed(Keys.W)){
-         gato.y += 200 * Gdx.graphics.getDeltaTime();
-      }
-
-      if(Gdx.input.isKeyPressed(Keys.DOWN) || Gdx.input.isKeyPressed(Keys.S)){
-         gato.y -= 200 * Gdx.graphics.getDeltaTime();
-      }
-
-      gato.limite();
    }
+
+   
 
    @Override
    public void dispose() {

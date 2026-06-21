@@ -1,15 +1,16 @@
 package com.badlogic.metalSlug.inimigo;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.Animation;
 
 public class Inimigo extends Rectangle {
-    public Texture imagemInimigo;
+    public TexturaInimigo texturaespecifica;
     public TextureRegion texturaInimigo;
-    // public int vida;
+
+    
+    public int vida;
     public Animation<TextureRegion> animacaoInimigo;
     public boolean estaVivo;
 
@@ -18,20 +19,55 @@ public class Inimigo extends Rectangle {
         setY(y);
         setWidth(w);
         setHeight(h);
-        imagemInimigo = new Texture("assets/soldier.png");
-        texturaInimigo = new TextureRegion(imagemInimigo, 307, 51, 27, 35);
+        texturaespecifica = new TexturaInimigo();
+
+        texturaInimigo = texturaespecifica.getAnimacaoParado().getKeyFrame(0, true);
         animacaoInimigo = new Animation<TextureRegion>(0.15f, texturaInimigo);
+        
+        vida = 1;
         estaVivo = true;
     }
 
-    public void desenhaInimigo(SpriteBatch batch, TextureRegion texturaInimigo) {
+    public void desenhaInimigo(SpriteBatch batch) {
+        //texturaespecifica.desenhachaperender(x, y, width, height);
         batch.draw(texturaInimigo, x, y);
     }
 
     public void fechaimagem(){
-        imagemInimigo.dispose();
+        texturaespecifica.fechaTextura();
     }
 
+    public void recebeDano(float tempo, SpriteBatch batch) {
+        vida--;
+        if (vida <= 0) {
+            morrer(tempo, batch);
+        }
+    }
     
+    public void andar(float tempo, SpriteBatch batch) {
+        desenhaInimigo(batch);
+        texturaInimigo = texturaespecifica.getAnimacaoAndando().getKeyFrame(tempo, true);
+        x+= 1.0f;
+    }
+
+    public void atacar(float tempo, SpriteBatch batch) {
+        desenhaInimigo(batch);
+        texturaInimigo = texturaespecifica.getAnimacaoAtaque().getKeyFrame(tempo, true);
+    }
+
+    public void parado(float tempo, SpriteBatch batch) {
+        desenhaInimigo(batch);
+        texturaInimigo = texturaespecifica.getAnimacaoParado().getKeyFrame(tempo, true);
+    }
+
+    public void assustar(float tempo, SpriteBatch batch) {
+        desenhaInimigo(batch);
+        texturaInimigo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempo, true);
+    }
+    public void morrer(float tempo, SpriteBatch batch) {
+        estaVivo = false;
+        desenhaInimigo(batch);
+        texturaInimigo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempo, true); 
+    }
 
 }
