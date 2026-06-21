@@ -3,6 +3,7 @@ package com.badlogic.metalSlug;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -49,25 +50,32 @@ public class SimpleGame extends ApplicationAdapter {
       batch.setProjectionMatrix(camera.combined);
 
       tempo += Gdx.graphics.getDeltaTime();
+      
+      if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+         inimigos.get(1).recebeDano(tempo, batch);
+      }
+      if (Gdx.input.isKeyJustPressed(Input.Keys.L)) {
+         inimigos.get(1).setAcao("atacando");
+      }
+      if (Gdx.input.isKeyJustPressed(Input.Keys.K)) {
+         inimigos.get(1).setAcao("assustado");
+      }
 
       //movimentação do player
       gato.movimentacaoPlayer();
       gato.limite();
+      
 
       
       
       batch.begin();
       
       gato.desenhaGato(batch);
+      inimigos.get(1).atualizar(tempo, batch);
 
-      inimigos.get(0).recebeDano(tempo, batch);
-      inimigos.get(1).andar(tempo, batch);
-      inimigos.get(2).atacar(tempo, batch);
-      inimigos.get(3).parado(tempo, batch);
-      inimigos.get(4).assustar(tempo, batch);
-      
-      
       batch.end();
+
+      
 
    }
 

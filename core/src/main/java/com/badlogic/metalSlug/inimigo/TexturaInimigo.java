@@ -4,7 +4,6 @@ package com.badlogic.metalSlug.inimigo;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.g2d.Animation;
 
@@ -89,7 +88,7 @@ public class TexturaInimigo {
       adicionaTexturaAssustadosInimigos();
 
       AnimacaoMorte = new Animation<TextureRegion>(0.15f, morteInimigos);
-      AnimacaoAtaque = new Animation<TextureRegion>(0.15f, ataqueInimigos);
+      AnimacaoAtaque = new Animation<TextureRegion>(0.05f, ataqueInimigos);
       AnimacaoAndando = new Animation<TextureRegion>(0.15f, andandoInimigos);
       AnimacaoAsustados = new Animation<TextureRegion>(0.15f, assustadosInimigos);
       AnimacaoParado = new Animation<TextureRegion>(0.15f, paradoInimigos);
@@ -122,19 +121,6 @@ public class TexturaInimigo {
       shapeRenderer.dispose();
    }
    
-   //Parte cinza na textura(visual)
-   public void desenhachaperender( float x, float y, float width, float height) {
-      shapeRenderer.begin(ShapeType.Line);
-
-      shapeRenderer.rect(
-         x,
-         y,
-         width,
-         height
-      );
-
-      shapeRenderer.end();
-   }
 
 
 }
