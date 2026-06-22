@@ -7,12 +7,12 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.Input.Keys;
 
 public class Player extends Rectangle {
-    public final Texture imagemGatoFrente = new Texture("assets/gatoFrente.png");
-    public final Texture imagemGatoTras = new Texture("assets/gatoTras.png");
+    public final Texture imagemGatoFrente = new Texture("gatoFrente.png");
+    public final Texture imagemGatoTras = new Texture("gatoTras.png");
     public Texture imagemGatoatual;
     public SpriteBatch batch;
 
-    Player(int x, int y, int w, int h) {
+    public Player(int x, int y, int w, int h) {
         setX(x);
         setY(y);
         setWidth(w);

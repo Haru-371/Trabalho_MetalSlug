@@ -73,7 +73,7 @@ public class TexturaInimigo {
 
 
    public TexturaInimigo() {
-      soldadoImagem = new Texture("assets/soldier.png");
+      soldadoImagem = new Texture("soldier.png");
 
       morteInimigos = new Array<TextureRegion>();
       paradoInimigos = new Array<TextureRegion>();
