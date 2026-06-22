@@ -82,7 +82,7 @@ public class Inimigo extends Rectangle {
         texturaInimigo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempo, true);
     }
     public void morrer(float tempo, SpriteBatch batch) {
-        texturaInimigo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempo, true); 
+        texturaInimigo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempo, false); 
         desenhaInimigo(batch);
     }
 

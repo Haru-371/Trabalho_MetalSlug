@@ -1,16 +1,16 @@
 package com.badlogic.metalSlug.telas;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.Game;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.metalSlug.Player;
 import com.badlogic.metalSlug.inimigo.Inimigo;
-import com.badlogic.metalSlug.telas.Menu;
 import com.badlogic.gdx.utils.Array;
 
 public class Jogo implements Screen {
@@ -20,6 +20,8 @@ public class Jogo implements Screen {
     public Inimigo inimigo;
     public float tempo;
     public Array<Inimigo> inimigos;
+    private Rectangle tiro;
+    private ShapeRenderer bordaTiro;
 
     @Override
     public void show() {
@@ -31,6 +33,8 @@ public class Jogo implements Screen {
         tempo = 0f;
         inimigos = new Array<Inimigo>(5);
         criaçãoarrayinimigos();
+        tiro = new Rectangle(20, 120, 10, 10);
+        bordaTiro = new ShapeRenderer();
     }
 
     public void criaçãoarrayinimigos() {
@@ -48,29 +52,51 @@ public class Jogo implements Screen {
 
         camera.update();
         batch.setProjectionMatrix(camera.combined);
+        bordaTiro.setProjectionMatrix(camera.combined);
+
+        bordaTiro.begin(ShapeRenderer.ShapeType.Line);
+
+        bordaTiro.rect(
+            tiro.x,
+            tiro.y,
+            tiro.width,
+            tiro.height
+        );
+
+        bordaTiro.end();
 
         tempo += Gdx.graphics.getDeltaTime();
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            inimigos.get(1).recebeDano(tempo, batch);
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.L)) {
+        if (gato.x-tiro.x < 100) {
             inimigos.get(1).setAcao("atacando");
         }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.K)) {
+
+        if(Gdx.input.isKeyPressed(Input.Keys.M)){
+            tiro.x +=100 *Gdx.graphics.getDeltaTime();
+        }
+
+        if(tiro.overlaps(inimigos.get(1))){
+            inimigos.get(1).recebeDano(tempo, batch);
+        }
+
+        if(inimigos.get(1).x-tiro.x < 50){
             inimigos.get(1).setAcao("assustado");
         }
 
         // movimentação do player
         gato.movimentacaoPlayer();
         gato.limite();
+        
 
         batch.begin();
 
         gato.desenhaGato(batch);
         inimigos.get(1).atualizar(tempo, batch);
 
+
         batch.end();
+
+        
 
     }
 
