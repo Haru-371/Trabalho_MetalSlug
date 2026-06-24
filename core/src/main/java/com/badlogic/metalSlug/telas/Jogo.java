@@ -1,6 +1,7 @@
 package com.badlogic.metalSlug.telas;
 
 
+import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -8,12 +9,15 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.metalSlug.Player;
 import com.badlogic.metalSlug.inimigo.Inimigo;
 import com.badlogic.gdx.utils.Array;
 
-public class Jogo implements Screen {
+public class Jogo extends ApplicationAdapter implements Screen {
     private OrthographicCamera camera;
     private Player gato;
     public SpriteBatch batch;
@@ -23,10 +27,27 @@ public class Jogo implements Screen {
     private Rectangle tiro;
     private ShapeRenderer bordaTiro;
 
+    private TiledMap map;
+    private OrthogonalTiledMapRenderer renderer;
+    //private OrthographicCamera camera;
+    
     @Override
     public void show() {
         camera = new OrthographicCamera();
-        camera.setToOrtho(false, 800, 480);
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        
+        map = new TmxMapLoader().load("missionone.tmx");
+        int mapTileHeight = map.getProperties().get("height", Integer.class);
+        int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
+        float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
+        
+        float escala = Gdx.graphics.getHeight() / alturaTotalDoMapa;
+
+
+        renderer = new OrthogonalTiledMapRenderer(map, escala);
+    
+        // camera = new OrthographicCamera();
+        // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
         batch = new SpriteBatch();
         inimigo = new Inimigo(100, 100, 28, 39);
@@ -50,7 +71,14 @@ public class Jogo implements Screen {
         Gdx.gl.glClearColor(0, 0, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
+        //camera.update();
+        camera.position.x = gato.x + 32;
+        if(camera.position.x<Gdx.graphics.getWidth()/2f){
+            camera.position.x=Gdx.graphics.getWidth()/2f;
+        }
         camera.update();
+        renderer.setView(camera);
+        renderer.render();
         batch.setProjectionMatrix(camera.combined);
         bordaTiro.setProjectionMatrix(camera.combined);
 
@@ -95,13 +123,15 @@ public class Jogo implements Screen {
 
 
         batch.end();
-
+        
         
 
     }
 
     @Override
     public void dispose() {
+        map.dispose();
+        renderer.dispose();
         gato.fechaimagem();
         batch.dispose();
     }

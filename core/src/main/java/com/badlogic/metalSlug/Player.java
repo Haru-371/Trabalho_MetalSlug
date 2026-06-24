@@ -29,9 +29,10 @@ public class Player extends Rectangle {
         if (x < 0) {
             x = 0;
         }
-        if (x > 800 - 64) {
-            x = 800 - 64;
-        }
+        //largura do mapa
+        // if (x > 4153 - 64) {
+        //     x = 4153 - 64;
+        // }
     }
 
     public void fechaimagem() {
