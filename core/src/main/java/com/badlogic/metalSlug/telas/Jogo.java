@@ -13,8 +13,8 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.metalSlug.Player;
 import com.badlogic.metalSlug.inimigo.Inimigo;
+import com.badlogic.metalSlug.jogador.Player;
 import com.badlogic.gdx.utils.Array;
 
 public class Jogo extends ApplicationAdapter implements Screen {
