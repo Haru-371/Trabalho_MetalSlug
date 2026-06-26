@@ -1,6 +1,5 @@
 package com.badlogic.metalSlug.telas;
 
-
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -15,6 +14,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.metalSlug.inimigo.Inimigo;
 import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.jogador.Tiro;
 import com.badlogic.gdx.utils.Array;
 
 public class Jogo extends ApplicationAdapter implements Screen {
@@ -29,23 +29,22 @@ public class Jogo extends ApplicationAdapter implements Screen {
 
     private TiledMap map;
     private OrthogonalTiledMapRenderer renderer;
-    //private OrthographicCamera camera;
-    
+    // private OrthographicCamera camera;
+
     @Override
     public void show() {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        
+
         map = new TmxMapLoader().load("missionone.tmx");
         int mapTileHeight = map.getProperties().get("height", Integer.class);
         int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
         float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
-        
+
         float escala = Gdx.graphics.getHeight() / alturaTotalDoMapa;
 
-
         renderer = new OrthogonalTiledMapRenderer(map, escala);
-    
+
         // camera = new OrthographicCamera();
         // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
@@ -71,60 +70,54 @@ public class Jogo extends ApplicationAdapter implements Screen {
         Gdx.gl.glClearColor(0, 0, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        //camera.update();
+        // camera.update();
         camera.position.x = gato.x + 32;
-        if(camera.position.x<Gdx.graphics.getWidth()/2f){
-            camera.position.x=Gdx.graphics.getWidth()/2f;
+        if (camera.position.x < Gdx.graphics.getWidth() / 2f) {
+            camera.position.x = Gdx.graphics.getWidth() / 2f;
         }
         camera.update();
         renderer.setView(camera);
         renderer.render();
         batch.setProjectionMatrix(camera.combined);
-        bordaTiro.setProjectionMatrix(camera.combined);
+        // Dentro do render(), substitua a lógica do tiro antigo por:
+        ShapeRenderer sr = bordaTiro;
+        sr.begin(ShapeRenderer.ShapeType.Filled);
+        for (Tiro t : gato.getTiros()) {
+            sr.setColor(com.badlogic.gdx.graphics.Color.YELLOW);
+            sr.rect(t.x, t.y, t.width, t.height);
 
-        bordaTiro.begin(ShapeRenderer.ShapeType.Line);
-
-        bordaTiro.rect(
-            tiro.x,
-            tiro.y,
-            tiro.width,
-            tiro.height
-        );
-
-        bordaTiro.end();
-
-        tempo += Gdx.graphics.getDeltaTime();
-
-        if (gato.x-tiro.x < 100) {
-            inimigos.get(1).setAcao("atacando");
+            // Colisão com inimigos
+            for (Inimigo ini : inimigos) {
+                if (t.overlaps(ini)) {
+                    ini.recebeDano(tempo, batch);
+                }
+            }
         }
-
-        if(Gdx.input.isKeyPressed(Input.Keys.M)){
-            tiro.x +=100 *Gdx.graphics.getDeltaTime();
-        }
-
-        if(tiro.overlaps(inimigos.get(1))){
-            inimigos.get(1).recebeDano(tempo, batch);
-        }
-
-        if(inimigos.get(1).x-tiro.x < 50){
-            inimigos.get(1).setAcao("assustado");
-        }
+        sr.end();
 
         // movimentação do player
         gato.movimentacaoPlayer();
         gato.limite();
-        
+
+        gato.desenhaTiros(bordaTiro);
+
+        // Colisão dos tiros com inimigos
+        for (Tiro t : gato.getTiros()) {
+            for (Inimigo ini : inimigos) {
+                if (t.overlaps(ini)) {
+                    ini.recebeDano(tempo, batch);
+                }
+            }
+        }
 
         batch.begin();
-
+        for (Tiro t : gato.getTiros()) {
+            gato.desenhaTiros(sr);
+        }
         gato.desenhaGato(batch);
         inimigos.get(1).atualizar(tempo, batch);
 
-
         batch.end();
-        
-        
 
     }
 
@@ -144,20 +137,19 @@ public class Jogo extends ApplicationAdapter implements Screen {
     @Override
     public void hide() {
         // TODO Auto-generated method stub
-        
+
     }
 
     @Override
     public void pause() {
         // TODO Auto-generated method stub
-        
+
     }
 
     @Override
     public void resume() {
         // TODO Auto-generated method stub
-        
+
     }
 
-    
 }
