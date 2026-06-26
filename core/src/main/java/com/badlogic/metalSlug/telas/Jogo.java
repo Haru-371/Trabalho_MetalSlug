@@ -13,6 +13,7 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.metalSlug.inimigo.Inimigo;
+import com.badlogic.metalSlug.inimigo.boss;
 import com.badlogic.metalSlug.jogador.Player;
 import com.badlogic.metalSlug.jogador.Tiro;
 import com.badlogic.gdx.utils.Array;
@@ -22,6 +23,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
     private Player gato;
     public SpriteBatch batch;
     public Inimigo inimigo;
+    private boss heli;
     public float tempo;
     public Array<Inimigo> inimigos;
     private Rectangle tiro;
@@ -49,17 +51,18 @@ public class Jogo extends ApplicationAdapter implements Screen {
         // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
         batch = new SpriteBatch();
-        inimigo = new Inimigo(100, 100, 28, 39);
+        inimigo = new Inimigo(384, 243, 35, 39);
         tempo = 0f;
         inimigos = new Array<Inimigo>(5);
         criaçãoarrayinimigos();
         tiro = new Rectangle(20, 120, 10, 10);
         bordaTiro = new ShapeRenderer();
+        heli = new boss(5000, 470, 35, 40);
     }
 
     public void criaçãoarrayinimigos() {
         for (int i = 0; i < 5; i++) {
-            Inimigo inimigo = new Inimigo(100 + (i * 100), 100, 28, 39);
+            Inimigo inimigo = new Inimigo(384, 243, 35, 39);
             inimigos.add(inimigo);
         }
     }
@@ -79,6 +82,8 @@ public class Jogo extends ApplicationAdapter implements Screen {
         renderer.setView(camera);
         renderer.render();
         batch.setProjectionMatrix(camera.combined);
+
+        tempo += delta;
         // Dentro do render(), substitua a lógica do tiro antigo por:
         ShapeRenderer sr = bordaTiro;
         sr.begin(ShapeRenderer.ShapeType.Filled);
@@ -89,12 +94,13 @@ public class Jogo extends ApplicationAdapter implements Screen {
             // Colisão com inimigos
             for (Inimigo ini : inimigos) {
                 if (t.overlaps(ini)) {
-                    ini.recebeDano(tempo, batch);
+                    ini.recebeDano();
                 }
             }
         }
         sr.end();
 
+        heli.atualiza(tempo, batch);
         // movimentação do player
         gato.movimentacaoPlayer();
         gato.limite();
@@ -105,7 +111,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         for (Tiro t : gato.getTiros()) {
             for (Inimigo ini : inimigos) {
                 if (t.overlaps(ini)) {
-                    ini.recebeDano(tempo, batch);
+                    ini.recebeDano();
                 }
             }
         }
@@ -116,7 +122,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         }
         gato.desenhaGato(batch);
         inimigos.get(1).atualizar(tempo, batch);
-
+        heli.desenha(batch);
         batch.end();
 
     }
@@ -127,6 +133,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         renderer.dispose();
         gato.fechaimagem();
         batch.dispose();
+        heli.dispose();
     }
 
     @Override

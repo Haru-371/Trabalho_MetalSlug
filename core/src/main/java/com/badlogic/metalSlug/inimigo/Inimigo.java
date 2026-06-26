@@ -54,7 +54,7 @@ public class Inimigo extends Rectangle {
         texturaespecifica.fechaTextura();
     }
 
-    public void recebeDano(float tempo, SpriteBatch batch) {
+    public void recebeDano() {
         estaVivo = false;
         acao = "morrendo";
     }
