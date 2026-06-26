@@ -17,6 +17,10 @@ public class Player extends Rectangle {
     private static final float FORCA_PULO = 400f; // impulso inicial do pulo
     private static final float CHAO_Y = 20f; // altura do chão
     private boolean noChao = true;
+    private boolean agachado = false;
+    private static final int ALTURA_NORMAL = 64;
+    private static final int ALTURA_AGACHADO = 32;
+    public final Texture imagemGatoAgachado = new Texture("gatoAgachado.png"); // crie/use sprite adequada
 
     public void movimentacaoPlayer() {
         float delta = Gdx.graphics.getDeltaTime();
@@ -46,6 +50,20 @@ public class Player extends Rectangle {
             y = CHAO_Y;
             velocidadeY = 0f;
             noChao = true;
+        }
+
+        if (Gdx.input.isKeyPressed(Keys.DOWN) || Gdx.input.isKeyPressed(Keys.S)) {
+            if (!agachado && noChao) { // só agacha se estiver no chão
+                agachado = true;
+                setHeight(ALTURA_AGACHADO);
+                imagemGatoatual = imagemGatoAgachado;
+            }
+        } else {
+            if (agachado) {
+                agachado = false;
+                setHeight(ALTURA_NORMAL);
+                imagemGatoatual = imagemGatoFrente;
+            }
         }
     }
 
