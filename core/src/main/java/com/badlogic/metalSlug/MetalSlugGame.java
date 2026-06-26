@@ -11,7 +11,7 @@ public class MetalSlugGame extends Game {
   
    @Override
    public void create() {
-      this.setScreen(new Derrota());
+      this.setScreen(new Menu());
    }
 
    @Override
