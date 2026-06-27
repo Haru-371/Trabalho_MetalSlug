@@ -109,6 +109,10 @@ public class Jogo extends ApplicationAdapter implements Screen {
         tanque.atualizar(delta);
         tanque.checarColisoes(barreiras);
         heli.atualiza(tempo, batch);
+        for (Inimigo inimigo : gerenciadorInimigo.getArrayInimigos()) {
+            inimigo.atualiza(gato);
+        }
+        gerenciadorInimigo.remove();
 
         // ── Colisão tiros do player com inimigos ──────────────────────────
         for (com.badlogic.metalSlug.jogador.Tiro t : gato.getTiros()) {

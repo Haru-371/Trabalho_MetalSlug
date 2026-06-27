@@ -53,16 +53,20 @@ public class GerenciadorInimigo {
 
     public void desenha(SpriteBatch batch){
         for (Inimigo inimigo : inimigos) {
-            inimigo.desenhaInimigo(batch);
+            inimigo.desenha(batch);
         }
     }
 
+    
     public void remove(){
         for (int i = inimigos.size - 1; i >= 0; i--) {
             if(!inimigos.get(i).getestaVivo()){
+                inimigos.get(i).dispose();
                 inimigos.removeIndex(i);
+
             }
         }
+        
     }
 
     public Array<Inimigo> getArrayInimigos() {

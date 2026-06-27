@@ -1,91 +1,122 @@
 package com.badlogic.metalSlug.inimigo;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Inimigo extends Rectangle {
     private TexturaInimigo texturaespecifica;
     private TextureRegion texturaInimigo;
+
     private boolean estaVivo;
-    private String acao;
+    private int vida;
+
+    private boolean assustou = false;
+    private float tempoAcao = 0;
+    private boolean morrendo = false;
+    
 
     public Inimigo(int x, int y, int w, int h) {
-        setX(x);
-        setY(y);
-        setWidth(w);
-        setHeight(h);
+        
 
         texturaespecifica = new TexturaInimigo();
         texturaInimigo = texturaespecifica.getAnimacaoParado().getKeyFrame(0, true);
-        
+
         estaVivo = true;
-        acao = "parado";
+        vida = 1;
+
+        setX(x);
+        setY(y);
+        setWidth(texturaInimigo.getRegionWidth()*1.5f);
+        setHeight(texturaInimigo.getRegionHeight()*1.5f);
     }
 
-    public void atualizar(float tempo, SpriteBatch batch) {
-        if (estaVivo) {
-            //faz algo
-            if(acao.equals("parado")) {
-                parado(tempo, batch);
-            } else if (acao.equals("andando")) {
-                andar(tempo, batch);
-            } else if (acao.equals("atacando")) {
-                atacar(tempo, batch);
-            } else if (acao.equals("assustado")) {
-                assustar(tempo, batch);
-            } 
+    public void desenha(SpriteBatch batch) {
+        batch.draw(texturaInimigo, x, y, texturaInimigo.getRegionWidth() * 1.5f,
+                texturaInimigo.getRegionHeight() * 1.5f);
+    }
+
+    public void atualiza(Player player){
+        float distancia = Math.abs(player.x - x);
+        if (morrendo) {
+            morrer();
+            return;
         }
-        else{
-                morrer(tempo, batch);
+        if(distancia  < 200 && !assustou){
+            assustar();
+            if(texturaespecifica.getAnimacaoAsustados().isAnimationFinished(tempoAcao)){
+                assustou = true;
+                tempoAcao =0;
             }
-    }
-
-    public void setAcao(String acao) {
-        this.acao = acao;
-    }
-    
-    public void desenhaInimigo(SpriteBatch batch) {
-        batch.draw(texturaInimigo, x, y, texturaInimigo.getRegionWidth()*1.5f, texturaInimigo.getRegionHeight()*1.5f);
+        }
+        if(assustou){
+            if(distancia<3){
+                atacar();
+            }else if(x<player.x){
+                andar(1);
+            }else if (x>player.x){
+                andar(-1);
+            }
+            
+        }
         
     }
 
-    public void dispose(){
-        texturaespecifica.fechaTextura();
-    }
+
 
     public void recebeDano() {
-        estaVivo = false;
-        acao = "morrendo";
+        if (morrendo){
+            return;
+        }
+
+        vida--;
+
+        if (vida <= 0) {
+            morrendo = true;
+            tempoAcao = 0;
+        }
+
+    }
+
+    // animações do inimigo
+    public void andar(int direcao) {
+        tempoAcao += Gdx.graphics.getDeltaTime();
+        texturaInimigo = texturaespecifica.getAnimacaoAndando().getKeyFrame(tempoAcao, true);
+        x += 2.0f *direcao;
+    }
+    public void atacar() {
+        tempoAcao += Gdx.graphics.getDeltaTime();
+        texturaInimigo = texturaespecifica.getAnimacaoAtaque().getKeyFrame(tempoAcao, true);
+    }
+    public void parado() {
+        tempoAcao += Gdx.graphics.getDeltaTime();
+        texturaInimigo = texturaespecifica.getAnimacaoParado().getKeyFrame(tempoAcao, true);
+    }
+    public void assustar() {
+        tempoAcao += Gdx.graphics.getDeltaTime();
+        texturaInimigo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempoAcao, false);
         
+        if (texturaespecifica.getAnimacaoMorte().isAnimationFinished(tempoAcao)) {
+            estaVivo = false;
+        }
+    }
+    public void morrer() {
+        tempoAcao += Gdx.graphics.getDeltaTime();
+        texturaInimigo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempoAcao, false);
+
+        if (texturaespecifica.getAnimacaoMorte().isAnimationFinished(tempoAcao)) {
+            estaVivo = false;
+        }
+    }
+
+    public void dispose() {
+        texturaespecifica.fechaTextura();
     }
 
     public boolean getestaVivo() {
         return estaVivo;
     }
 
-    //animações do inimigo
-    public void andar(float tempo, SpriteBatch batch) {
-        desenhaInimigo(batch);
-        texturaInimigo = texturaespecifica.getAnimacaoAndando().getKeyFrame(tempo, true);
-        x+= 1.0f;
-    }
-    public void atacar(float tempo, SpriteBatch batch) {
-        desenhaInimigo(batch);
-        texturaInimigo = texturaespecifica.getAnimacaoAtaque().getKeyFrame(tempo, true);
-    }
-    public void parado(float tempo, SpriteBatch batch) {
-        desenhaInimigo(batch);
-        texturaInimigo = texturaespecifica.getAnimacaoParado().getKeyFrame(tempo, true);
-    }
-    public void assustar(float tempo, SpriteBatch batch) {
-        desenhaInimigo(batch);
-        texturaInimigo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempo, true);
-    }
-    public void morrer(float tempo, SpriteBatch batch) {
-        texturaInimigo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempo, false); 
-        desenhaInimigo(batch);
-    }
-
-    
 }
