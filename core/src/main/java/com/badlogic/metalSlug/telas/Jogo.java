@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
@@ -30,6 +32,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
     private Rectangle tiro;
     private ShapeRenderer bordaTiro;
     private Tanque tanque;
+    private Array<Rectangle> barreiras;
 
     private TiledMap map;
     private OrthogonalTiledMapRenderer renderer;
@@ -37,6 +40,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
 
     @Override
     public void show() {
+        barreiras = new Array<Rectangle>();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
@@ -45,10 +49,10 @@ public class Jogo extends ApplicationAdapter implements Screen {
         int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
         float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
 
-        float escala = Gdx.graphics.getHeight() / alturaTotalDoMapa;
-
+        //float escala = Gdx.graphics.getHeight() / alturaTotalDoMapa;
+        float escala=3.57f;
         renderer = new OrthogonalTiledMapRenderer(map, escala);
-
+        criarBarreirasDoMapa(map, escala);
         // camera = new OrthographicCamera();
         // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
@@ -99,6 +103,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
 
         // ── Atualiza player e tanque ──────────────────────────────────────
         gato.movimentacaoPlayer();
+        gato.checarColisoes(barreiras);
         gato.limite();
         tanque.atualizar(delta);
 
@@ -157,6 +162,29 @@ public class Jogo extends ApplicationAdapter implements Screen {
     public void resume() {
         // TODO Auto-generated method stub
 
+    }
+    private void criarBarreirasDoMapa(TiledMap mapa, float escala) {
+        if (mapa.getLayers().get("Ground") != null) {
+            for (MapObject objeto : mapa.getLayers().get("Ground").getObjects()) {
+                if (objeto instanceof RectangleMapObject) {
+                    Rectangle retangulo = ((RectangleMapObject) objeto).getRectangle();
+                    criarCorpoFisico(retangulo, escala);
+                }
+            }
+        }
+        if (mapa.getLayers().get("Platforms") != null) {
+            for (MapObject objeto : mapa.getLayers().get("Platforms").getObjects()) {
+                if (objeto instanceof RectangleMapObject) {
+                    Rectangle retangulo = ((RectangleMapObject) objeto).getRectangle();
+                    criarCorpoFisico(retangulo, escala);
+                }
+            }
+        }
+    }
+
+    private void criarCorpoFisico(Rectangle rect, float escala) {
+        Rectangle barreira = new Rectangle(rect.x * escala, rect.y * escala, rect.width * escala, rect.height * escala);
+        barreiras.add(barreira);
     }
 
 }

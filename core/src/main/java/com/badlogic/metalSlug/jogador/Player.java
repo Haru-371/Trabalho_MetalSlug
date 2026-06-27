@@ -17,7 +17,7 @@ public class Player extends Rectangle {
     // ── Física ───────────────────────────────────────────────────────
     private float velocidadeY = 0f;
     private static final float GRAVIDADE = -800f;
-    private static final float FORCA_PULO = 400f;
+    private static final float FORCA_PULO = 550f;
     private static final float CHAO_Y = 20f;
 
     private boolean noChao = true;
@@ -91,12 +91,12 @@ public class Player extends Rectangle {
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
         y += velocidadeY * delta;
-        if (y <= CHAO_Y) {
-            y = CHAO_Y;
-            velocidadeY = 0f;
-            noChao = true;
+        if(y<-100){
+            y=300; //ele vai subir bastante se o gato cair od telhado
+            velocidadeY = 0;
         }
     }
+    
 
     private void trataDisparo(float delta) {
         if (Gdx.input.isKeyJustPressed(Keys.SPACE)) {
@@ -178,5 +178,22 @@ public class Player extends Rectangle {
         imagemFrente.dispose();
         imagemTras.dispose();
         for (Tiro t : tiros) t.dispose();
+    }
+    public void checarColisoes(Array<Rectangle> barreiras) {
+        if (velocidadeY <= 0) { 
+            noChao = false; 
+        }
+
+        for (Rectangle barreira : barreiras) {
+            if (this.overlaps(barreira)) {
+                
+                if (velocidadeY <= 0 && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
+                    y = barreira.y + barreira.height; 
+                    velocidadeY = 0f;
+                    noChao = true;
+                    break;
+                }
+            }
+        }
     }
 }
