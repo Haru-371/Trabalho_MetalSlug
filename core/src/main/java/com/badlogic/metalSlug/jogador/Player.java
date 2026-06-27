@@ -8,6 +8,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 public class Player extends Rectangle {
+    private int vidas;
+    private int pontos;
 
     // ── Texturas ──────────────────────────────────────────────────
     private final Texture imagemFrente = new Texture("gatoFrente.png");
@@ -40,6 +42,8 @@ public class Player extends Rectangle {
     public Player(int x, int y, int w, int h) {
         setX(x); setY(y); setWidth(w); setHeight(h);
         imagemAtual = imagemFrente;
+        vidas=5;
+        pontos =0;
     }
 
     // ── Update principal ─────────────────────────────────────────────
@@ -199,4 +203,13 @@ public class Player extends Rectangle {
             }
         }
     }
+
+    public int getVidas() {
+        return vidas;
+    }
+
+    public int getPontos() {
+        return pontos;
+    }
+    
 }

@@ -57,6 +57,7 @@ public class Inimigo extends Rectangle {
     public void recebeDano() {
         estaVivo = false;
         acao = "morrendo";
+        
     }
 
     public boolean getestaVivo() {

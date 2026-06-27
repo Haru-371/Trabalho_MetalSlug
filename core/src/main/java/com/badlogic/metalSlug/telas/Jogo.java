@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapObject;
@@ -23,6 +24,8 @@ import com.badlogic.metalSlug.jogador.TiroCanhao;
 
 public class Jogo extends ApplicationAdapter implements Screen {
     private OrthographicCamera camera;
+    private OrthographicCamera cameraHud;
+    private BitmapFont fonte;
     private Player gato;
     public SpriteBatch batch;
     public Inimigo inimigo;
@@ -43,18 +46,21 @@ public class Jogo extends ApplicationAdapter implements Screen {
         barreiras = new Array<Rectangle>();
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
+        cameraHud = new OrthographicCamera();
+        cameraHud.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        fonte = new BitmapFont();
+        fonte.getData().setScale(2.0f);
+        fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
         map = new TmxMapLoader().load("missionone.tmx");
-        int mapTileHeight = map.getProperties().get("height", Integer.class);
-        int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
-        float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
+        // int mapTileHeight = map.getProperties().get("height", Integer.class);
+        // int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
+        // float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
 
-        //float escala = Gdx.graphics.getHeight() / alturaTotalDoMapa;
+        
         float escala=3.57f;
         renderer = new OrthogonalTiledMapRenderer(map, escala);
         criarBarreirasDoMapa(map, escala);
-        // camera = new OrthographicCamera();
-        // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
         tanque = new Tanque(400, 20); // posição inicial do tanque no mapa
         batch = new SpriteBatch();
@@ -132,6 +138,12 @@ public class Jogo extends ApplicationAdapter implements Screen {
         gato.desenhaGato(batch); // gato some quando está dentro do tanque
         gato.desenhaTiros(batch);
         inimigos.get(1).atualizar(tempo, batch);
+        heli.desenha(batch);
+        batch.end();
+        batch.setProjectionMatrix(cameraHud.combined);
+        batch.begin();
+        fonte.draw(batch, "pontos: "+gato.getPontos(), 20, Gdx.graphics.getHeight() - 20);
+        fonte.draw(batch, "vidas: "+gato.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
         batch.end();
     }
 
@@ -142,6 +154,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         gato.fechaimagem();
         batch.dispose();
         heli.dispose();
+        fonte.dispose();
     }
 
     @Override
