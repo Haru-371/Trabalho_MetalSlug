@@ -227,4 +227,7 @@ private void trataDisparo(float delta) {
         return pontos;
     }
     
+    public void setPontos(int pontos) {
+        this.pontos = pontos;
+    }
 }

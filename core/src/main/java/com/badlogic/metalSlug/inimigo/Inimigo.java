@@ -1,6 +1,7 @@
 package com.badlogic.metalSlug.inimigo;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.metalSlug.jogador.Player;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -16,6 +17,10 @@ public class Inimigo extends Rectangle {
     private boolean assustou = false;
     private float tempoAcao = 0;
     private boolean morrendo = false;
+    private float xInicial;
+    float deslocamento =0;
+
+    private boolean direita = false;
     
 
     public Inimigo(int x, int y, int w, int h) {
@@ -31,14 +36,20 @@ public class Inimigo extends Rectangle {
         setY(y);
         setWidth(texturaInimigo.getRegionWidth()*1.5f);
         setHeight(texturaInimigo.getRegionHeight()*1.5f);
+        xInicial = x;
     }
 
     public void desenha(SpriteBatch batch) {
-        batch.draw(texturaInimigo, x, y, texturaInimigo.getRegionWidth() * 1.5f,
-                texturaInimigo.getRegionHeight() * 1.5f);
+       boolean virado = !direita;
+
+        if (texturaInimigo.isFlipX() != virado) {
+            texturaInimigo.flip(true, false);
+        }
+
+        batch.draw(texturaInimigo, x, y, texturaInimigo.getRegionWidth() * 1.5f, texturaInimigo.getRegionHeight() * 1.5f);
     }
 
-    public void atualiza(Player player){
+    public void atualiza(Player player, Array<Rectangle> barreiras){
         float distancia = Math.abs(player.x - x);
         if (morrendo) {
             morrer();
@@ -64,7 +75,7 @@ public class Inimigo extends Rectangle {
         
     }
 
-
+    
 
     public void recebeDano() {
         if (morrendo){
@@ -82,9 +93,21 @@ public class Inimigo extends Rectangle {
 
     // animações do inimigo
     public void andar(int direcao) {
-        tempoAcao += Gdx.graphics.getDeltaTime();
+       tempoAcao += Gdx.graphics.getDeltaTime();
         texturaInimigo = texturaespecifica.getAnimacaoAndando().getKeyFrame(tempoAcao, true);
-        x += 2.0f *direcao;
+
+        float novoX = x + 2.0f * direcao;
+
+        if (Math.abs(novoX - xInicial) <= 50) {
+            x = novoX;
+            if(direcao==-1){
+                direita = false;
+            }else{
+                direita = true;
+            }
+        }else{
+            parado();
+        }
     }
     public void atacar() {
         tempoAcao += Gdx.graphics.getDeltaTime();
@@ -97,10 +120,6 @@ public class Inimigo extends Rectangle {
     public void assustar() {
         tempoAcao += Gdx.graphics.getDeltaTime();
         texturaInimigo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempoAcao, false);
-        
-        if (texturaespecifica.getAnimacaoMorte().isAnimationFinished(tempoAcao)) {
-            estaVivo = false;
-        }
     }
     public void morrer() {
         tempoAcao += Gdx.graphics.getDeltaTime();

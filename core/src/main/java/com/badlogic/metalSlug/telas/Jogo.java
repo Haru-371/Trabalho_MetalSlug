@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
@@ -33,8 +32,6 @@ public class Jogo extends ApplicationAdapter implements Screen {
     private GerenciadorInimigo gerenciadorInimigo;
     public float tempo;
 
-    private Rectangle tiro;
-    private ShapeRenderer bordaTiro;
     private Tanque tanque;
     private Array<Rectangle> barreiras;
 
@@ -53,9 +50,6 @@ public class Jogo extends ApplicationAdapter implements Screen {
         fonte.getData().setScale(2.0f);
         fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
         map = new TmxMapLoader().load("missionone.tmx");
-        // int mapTileHeight = map.getProperties().get("height", Integer.class);
-        // int tilePixelHeight = map.getProperties().get("tileheight", Integer.class);
-        // float alturaTotalDoMapa = mapTileHeight * tilePixelHeight;
 
         
         float escala=3.57f;
@@ -67,8 +61,6 @@ public class Jogo extends ApplicationAdapter implements Screen {
         batch = new SpriteBatch();
         gerenciadorInimigo = new GerenciadorInimigo();
         tempo = 0f;
-        tiro = new Rectangle(20, 120, 10, 10);
-        bordaTiro = new ShapeRenderer();
         heli = new boss(6800, 500, 35, 40);
     }
 
@@ -110,23 +102,28 @@ public class Jogo extends ApplicationAdapter implements Screen {
         tanque.checarColisoes(barreiras);
         heli.atualiza(tempo, batch);
         for (Inimigo inimigo : gerenciadorInimigo.getArrayInimigos()) {
-            inimigo.atualiza(gato);
+            inimigo.atualiza(gato, barreiras);
         }
         gerenciadorInimigo.remove();
 
         // ── Colisão tiros do player com inimigos ──────────────────────────
-        for (com.badlogic.metalSlug.jogador.Tiro t : gato.getTiros()) {
+        for (Tiro t : gato.getTiros()) {
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
-                if (t.overlaps(ini))
+                if (t.overlaps(ini)){
                     ini.recebeDano();
+                    gato.setPontos( gato.getPontos() + 100);
+                }
+                    
             }
         }
 
         // ── Colisão tiros do canhão com inimigos ──────────────────────────
         for (TiroCanhao t : tanque.getTiros()) {
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
-                if (t.overlaps(ini))
+                if (t.overlaps(ini)){
                     ini.recebeDano();
+                    gato.setPontos( gato.getPontos() + 100);
+                }
             }
         }
 
