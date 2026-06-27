@@ -152,6 +152,9 @@ public class Player extends Rectangle {
     public void limite() {
         if (x < 0)
             x = 0;
+        float escala = 1950*3.57f;
+        if(x > escala)
+            x = escala;
     }
 
     public boolean isDentroDoTanque() {

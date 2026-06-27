@@ -84,6 +84,9 @@ public class Jogo extends ApplicationAdapter implements Screen {
         camera.position.x = centroX;
         if (camera.position.x < Gdx.graphics.getWidth() / 2f)
             camera.position.x = Gdx.graphics.getWidth() / 2f;
+        float escala = 1800*3.57f;
+        if(camera.position.x > escala)
+            camera.position.x = escala;
         camera.update();
         renderer.setView(camera);
         renderer.render();
