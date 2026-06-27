@@ -2,8 +2,7 @@ package com.badlogic.metalSlug.jogador;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
+
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
@@ -11,13 +10,14 @@ import com.badlogic.gdx.utils.Array;
 
 public class Tanque extends Rectangle {
 
-    // ── Textura (retângulo verde gerado por código) ───────────────────
-    private final Texture textura;
+    // ── Textura ───────────────────
+    private final Texture texturaFrente;
+    private final Texture texturaAtras;
 
     // ── Física ───────────────────────────────────────────────────────
-    private float velocidadeY         = 0f;
-    private static final float GRAVIDADE  = -800f;
-    private static final float CHAO_Y     =   20f;
+    private float velocidadeY = 0f;
+    private static final float GRAVIDADE = -800f;
+    private static final float CHAO_Y = 20f;
     private boolean noChao = true;
 
     // ── Movimento ────────────────────────────────────────────────────
@@ -26,33 +26,24 @@ public class Tanque extends Rectangle {
 
     // ── Tiros do canhão ──────────────────────────────────────────────
     private final Array<TiroCanhao> tiros = new Array<>();
-    private static final float VEL_TIRO   = 600f;
-    private static final float COOLDOWN   = 1.0f;   // 1 tiro por segundo
+    private static final float VEL_TIRO = 600f;
+    private static final float COOLDOWN = 1.0f; // 1 tiro por segundo
     private float tempoCooldown = 0f;
 
     // ── Estado ───────────────────────────────────────────────────────
-    private boolean ocupado = false;   // true = jogador está dentro
+    private boolean ocupado = false; // true = jogador está dentro
 
     // ── Construtor ───────────────────────────────────────────────────
     public Tanque(float x, float y) {
-        set(x, y, 96, 48);   // largura 96, altura 48
-
-        // Gera textura verde por código (sem PNG)
-        Pixmap pm = new Pixmap((int) width, (int) height, Pixmap.Format.RGBA8888);
-
-        // Corpo principal
-        pm.setColor(Color.GREEN);
-        pm.fillRectangle(0, 0, (int) width, (int) height);
-
-
-
-        textura = new Texture(pm);
-        pm.dispose();
+        set(x, y, 96, 48); // largura 96, altura 48
+        texturaFrente = new Texture(Gdx.files.internal("tanque_frente.png"));
+        texturaAtras = new Texture(Gdx.files.internal("tanque_tras.png"));
     }
 
     // ── Update (chamado só quando ocupado) ───────────────────────────
     public void atualizar(float delta) {
-        if (!ocupado) return;
+        if (!ocupado)
+            return;
 
         trataMovimento(delta);
         aplicaGravidade(delta);
@@ -69,25 +60,43 @@ public class Tanque extends Rectangle {
             olhandoDireita = true;
             x += VEL_TANQUE * delta;
         }
-        if (x < 0) x = 0;
+        if (x < 0)
+            x = 0;
     }
 
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
-        y           += velocidadeY * delta;
-        if (y <= CHAO_Y) {
-            y           = CHAO_Y;
+        y += velocidadeY * delta;
+        if (y <= CHAO_Y) { // fallback caso não haja barreira
+            y = CHAO_Y;
             velocidadeY = 0f;
-            noChao      = true;
+            noChao = true;
+        }
+    }
+
+    public void checarColisoes(Array<Rectangle> barreiras) {
+        if (velocidadeY <= 0) {
+            noChao = false;
+        }
+        for (Rectangle barreira : barreiras) {
+            if (this.overlaps(barreira)) {
+                if (velocidadeY <= 0
+                        && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
+                    y = barreira.y + barreira.height;
+                    velocidadeY = 0f;
+                    noChao = true;
+                    break;
+                }
+            }
         }
     }
 
     private void trataTiro(float delta) {
         tempoCooldown -= delta;
-        if (Gdx.input.isKeyJustPressed(Keys.SPACE) && tempoCooldown <= 0f) {
-            float velX  = olhandoDireita ? VEL_TIRO : -VEL_TIRO;
+        if (Gdx.input.isKeyJustPressed(Keys.L) && tempoCooldown <= 0f) {
+            float velX = olhandoDireita ? VEL_TIRO : -VEL_TIRO;
             float tiroX = olhandoDireita ? x + width : x - 20;
-            float tiroY = y + height * 0.6f;   // altura do cano
+            float tiroY = y + height * 0.6f; // altura do cano
             tiros.add(new TiroCanhao(tiroX, tiroY, velX));
             tempoCooldown = COOLDOWN;
         }
@@ -106,11 +115,8 @@ public class Tanque extends Rectangle {
 
     // ── Desenho ──────────────────────────────────────────────────────
     public void desenhar(SpriteBatch batch) {
-        if (olhandoDireita) {
-            batch.draw(textura, x, y, width, height);
-        } else {
-            batch.draw(textura, x + width, y, -width, height);
-        }
+        Texture texAtual = olhandoDireita ? texturaFrente : texturaAtras;
+        batch.draw(texAtual, x, y, width, height);
 
         for (TiroCanhao t : tiros) {
             batch.draw(t.textura, t.x, t.y, t.width, t.height);
@@ -124,17 +130,35 @@ public class Tanque extends Rectangle {
     }
 
     // ── Posição do player em cima do tanque ──────────────────────────
-    public float getPlayerX() { return x + width / 2f - 32; }
-    public float getPlayerY() { return y + height; }
+    public float getPlayerX() {
+        return x + width / 2f - 32;
+    }
+
+    public float getPlayerY() {
+        return y + height;
+    }
 
     // ── Getters / Setters ────────────────────────────────────────────
-    public boolean isOcupado()           { return ocupado; }
-    public void    setOcupado(boolean o) { ocupado = o; }
-    public boolean isOlhandoDireita()    { return olhandoDireita; }
-    public Array<TiroCanhao> getTiros()  { return tiros; }
+    public boolean isOcupado() {
+        return ocupado;
+    }
+
+    public void setOcupado(boolean o) {
+        ocupado = o;
+    }
+
+    public boolean isOlhandoDireita() {
+        return olhandoDireita;
+    }
+
+    public Array<TiroCanhao> getTiros() {
+        return tiros;
+    }
 
     public void dispose() {
-        textura.dispose();
-        for (TiroCanhao t : tiros) t.dispose();
+        texturaFrente.dispose();
+        texturaAtras.dispose();
+        for (TiroCanhao t : tiros)
+            t.dispose();
     }
 }

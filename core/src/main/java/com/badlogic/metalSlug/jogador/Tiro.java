@@ -1,26 +1,23 @@
 package com.badlogic.metalSlug.jogador;
-
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
 
 public class Tiro extends Rectangle {
 
     public float velocidadeX;
+    public float velocidadeY;
     public final Texture textura;
 
-    public Tiro(float x, float y, float velocidadeX) {
+    public Tiro(float x, float y, float velocidadeX, float velocidadeY) {
         set(x, y, 16, 8);
         this.velocidadeX = velocidadeX;
-
-        // Cria um retângulo amarelo de 16x8 pixels por código
-        Pixmap pixmap = new Pixmap(32, 16, Pixmap.Format.RGBA8888);
+        this.velocidadeY = velocidadeY; // NOVO
         textura = new Texture("rasengan.png");
-        pixmap.dispose();
     }
 
     public void atualizar(float delta) {
         x += velocidadeX * delta;
+        y += velocidadeY * delta; // NOVO
     }
 
     public void dispose() {

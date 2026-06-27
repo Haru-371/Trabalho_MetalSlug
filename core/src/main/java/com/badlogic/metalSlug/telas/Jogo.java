@@ -63,7 +63,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         criarBarreirasDoMapa(map, escala);
         
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
-        tanque = new Tanque(400, 20); // posição inicial do tanque no mapa
+        tanque = new Tanque(400, 32); // posição inicial do tanque no mapa
         batch = new SpriteBatch();
         gerenciadorInimigo = new GerenciadorInimigo();
         tempo = 0f;
@@ -107,6 +107,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         gato.checarColisoes(barreiras);
         gato.limite();
         tanque.atualizar(delta);
+        tanque.checarColisoes(barreiras);
         heli.atualiza(tempo, batch);
 
         // ── Colisão tiros do player com inimigos ──────────────────────────
