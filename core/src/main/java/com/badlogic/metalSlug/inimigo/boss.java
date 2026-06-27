@@ -24,9 +24,9 @@ public class boss extends Rectangle{
     }
 
     public void desenha(SpriteBatch batch) {
-        batch.draw(texturaCorpo, x, y);
+        batch.draw(texturaCorpo, x, y, texturaCorpo.getRegionWidth()*1.5f, texturaCorpo.getRegionHeight()*1.5f);
         
-        batch.draw(texturaHelice, x, y + texturaCorpo.getRegionHeight()-10);
+        batch.draw(texturaHelice, x, y + texturaCorpo.getRegionHeight()*1.5f-20, texturaHelice.getRegionWidth()*1.5f, texturaHelice.getRegionHeight()*1.5f);
         
     
     }

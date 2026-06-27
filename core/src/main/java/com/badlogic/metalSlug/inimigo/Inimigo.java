@@ -46,7 +46,7 @@ public class Inimigo extends Rectangle {
     }
     
     public void desenhaInimigo(SpriteBatch batch) {
-        batch.draw(texturaInimigo, x, y);
+        batch.draw(texturaInimigo, x, y, texturaInimigo.getRegionWidth()*1.5f, texturaInimigo.getRegionHeight()*1.5f);
         
     }
 
