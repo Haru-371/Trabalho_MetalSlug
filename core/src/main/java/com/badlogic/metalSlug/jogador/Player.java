@@ -2,177 +2,181 @@ package com.badlogic.metalSlug.jogador;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 public class Player extends Rectangle {
 
-    // ── Texturas ────────────────────────────────────────────────────
-    public final Texture imagemGatoFrente = new Texture("gatoFrente.png");
-    public final Texture imagemGatoTras   = new Texture("gatoTras.png");
-    public Texture imagemGatoatual;
+    // ── Texturas ──────────────────────────────────────────────────
+    private final Texture imagemFrente = new Texture("gatoFrente.png");
+    private final Texture imagemTras = new Texture("gatoTras.png");
+    private Texture imagemAtual;
 
-    // ── Física ──────────────────────────────────────────────────────
-    private float velocidadeY     = 0f;
-    private static final float GRAVIDADE    = -800f;  // pixels/s²
-    private static final float FORCA_PULO  = 400f;   // impulso do pulo
-    private static final float CHAO_Y      = 20f;    // altura do chão
+    // ── Física ───────────────────────────────────────────────────────
+    private float velocidadeY = 0f;
+    private static final float GRAVIDADE = -800f;
+    private static final float FORCA_PULO = 400f;
+    private static final float CHAO_Y = 20f;
 
-    private boolean noChao   = true;
+    private boolean noChao = true;
     private boolean agachado = false;
 
-    private static final int ALTURA_NORMAL   = 64;
-    private static final int ALTURA_AGACHADO = 32;
+    private static final int ALTURA_NORMAL = 64;
+    private static final int ALTURA_AGACHADO = 40;
 
-    // ── Direção ─────────────────────────────────────────────────────
+    // ── Direção ──────────────────────────────────────────────────────
     private boolean olhandoDireita = true;
 
-    // ── Tiros ───────────────────────────────────────────────────────
+    // ── Tiros do player ──────────────────────────────────────────────
     private final Array<Tiro> tiros = new Array<>();
     private static final float VELOCIDADE_TIRO = 500f;
-    private final ShapeRenderer srTiro = new ShapeRenderer();
 
-    // ── Construtor ──────────────────────────────────────────────────
+    // ── Estado tanque ────────────────────────────────────────────────
+    private boolean dentroDoTanque = false;
+
+    // ── Construtor ───────────────────────────────────────────────────
     public Player(int x, int y, int w, int h) {
-        setX(x);
-        setY(y);
-        setWidth(w);
-        setHeight(h);
-        imagemGatoatual = imagemGatoFrente;
+        setX(x); setY(y); setWidth(w); setHeight(h);
+        imagemAtual = imagemFrente;
     }
 
-    // ── Movimentação principal (chamada em cada frame) ───────────────
+    // ── Update principal ─────────────────────────────────────────────
     public void movimentacaoPlayer() {
-        float delta = Gdx.graphics.getDeltaTime();
+        if (dentroDoTanque)
+            return; // controle passa para o Tanque
 
+        float delta = Gdx.graphics.getDeltaTime();
         trataMovimentoHorizontal(delta);
         trataAgachar();
         trataPulo();
         aplicaGravidade(delta);
         trataDisparo(delta);
-        limite();
     }
 
-    // ── Movimento horizontal ─────────────────────────────────────────
     private void trataMovimentoHorizontal(float delta) {
-        float velocidade = agachado ? 100f : 200f; // mais lento ao agachar
-
+        float vel = agachado ? 80f : 200f;
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {
-            imagemGatoatual = imagemGatoTras;
-            olhandoDireita  = false;
-            x -= velocidade * delta;
+            olhandoDireita = false;
+            x -= vel * delta;
         }
-
         if (Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)) {
-            imagemGatoatual = agachado ? imagemGatoFrente : imagemGatoFrente;
-            olhandoDireita  = true;
-            x += velocidade * delta;
+            olhandoDireita = true;
+            x += vel * delta;
         }
     }
 
-    // ── Agachar ──────────────────────────────────────────────────────
     private void trataAgachar() {
         boolean querAgachar = Gdx.input.isKeyPressed(Keys.DOWN)
-                           || Gdx.input.isKeyPressed(Keys.S);
-
+                || Gdx.input.isKeyPressed(Keys.S);
         if (querAgachar && !agachado && noChao) {
             agachado = true;
             setHeight(ALTURA_AGACHADO);
-            // Se tiver sprite agachado, troque aqui:
-            // imagemGatoatual = imagemGatoAgachado;
-        }
-
-        if (!querAgachar && agachado) {
+        } else if (!querAgachar && agachado) {
             agachado = false;
             setHeight(ALTURA_NORMAL);
-            imagemGatoatual = olhandoDireita ? imagemGatoFrente : imagemGatoTras;
         }
     }
 
-    // ── Pulo ─────────────────────────────────────────────────────────
     private void trataPulo() {
         boolean querPular = Gdx.input.isKeyJustPressed(Keys.UP)
-                         || Gdx.input.isKeyJustPressed(Keys.W);
-
-        // Só pula se estiver no chão e não agachado
+                || Gdx.input.isKeyJustPressed(Keys.W);
         if (querPular && noChao && !agachado) {
             velocidadeY = FORCA_PULO;
-            noChao      = false;
+            noChao = false;
         }
     }
 
-    // ── Gravidade ────────────────────────────────────────────────────
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
-        y           += velocidadeY * delta;
-
-        // Colisão com o chão
+        y += velocidadeY * delta;
         if (y <= CHAO_Y) {
-            y           = CHAO_Y;
+            y = CHAO_Y;
             velocidadeY = 0f;
-            noChao      = true;
+            noChao = true;
         }
     }
 
-    // ── Disparo ──────────────────────────────────────────────────────
     private void trataDisparo(float delta) {
-        // Cria tiro ao pressionar Espaço
         if (Gdx.input.isKeyJustPressed(Keys.SPACE)) {
             float velX  = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
-            float tiroX = olhandoDireita ? x + getWidth() : x - 10;
-            float tiroY = y + getHeight() / 2f - 2.5f; // centralizado na altura do player
+            float tiroX = olhandoDireita ? x + getWidth() : x - 16;
+            float tiroY = y + getHeight() / 2f;
             tiros.add(new Tiro(tiroX, tiroY, velX));
         }
 
-        // Atualiza posição dos tiros e remove os que saíram da tela
         for (int i = tiros.size - 1; i >= 0; i--) {
             tiros.get(i).atualizar(delta);
-            if (tiros.get(i).x > 6000 || tiros.get(i).x < -200) {
+            float tx = tiros.get(i).x;
+            if (tx > 8000 || tx < -200) {
+                tiros.get(i).dispose();
                 tiros.removeIndex(i);
             }
         }
     }
 
-    // ── Limite de mapa ───────────────────────────────────────────────
-    public void limite() {
-        if (x < 0) x = 0;
-        // if (x > 4153 - 64) x = 4153 - 64;
-    }
 
     // ── Desenho ──────────────────────────────────────────────────────
     public void desenhaGato(SpriteBatch batch) {
-        // Passa width/height para respeitar a hitbox agachada
-        batch.draw(imagemGatoatual, x, y, getWidth(), getHeight());
+        if (dentroDoTanque) return;   // não desenha o gato quando está no tanque
+        batch.draw(imagemAtual, x, y, getWidth(), getHeight());
     }
 
-    public void desenhaTiros(ShapeRenderer sr) {
-        sr.begin(ShapeRenderer.ShapeType.Filled);
-        sr.setColor(Color.YELLOW);
+    public void desenhaTiros(SpriteBatch batch) {
         for (Tiro t : tiros) {
-            sr.rect(t.x, t.y, t.width, t.height);
+            batch.draw(t.textura, t.x, t.y, t.width, t.height);
         }
-        sr.end();
     }
 
-    // ── Getters úteis para Jogo.java ─────────────────────────────────
-    public Array<Tiro> getTiros()    { return tiros; }
-    public boolean isNoChao()        { return noChao; }
-    public boolean isAgachado()      { return agachado; }
-    public boolean isOlhandoDireita(){ return olhandoDireita; }
+    // ── Entrar / Sair do tanque ──────────────────────────────────────
+    public void entrarNoTanque(Tanque tanque) {
+        dentroDoTanque = true;
+        tanque.setOcupado(true);
+        // Esconde o player dentro do tanque
+        x = tanque.getPlayerX();
+        y = tanque.getPlayerY();
+    }
 
-    // ── Dispose ──────────────────────────────────────────────────────
+    public void sairDoTanque(Tanque tanque) {
+        dentroDoTanque = false;
+        tanque.setOcupado(false);
+        // Aparece em cima do tanque
+        x = tanque.x + tanque.width / 2f - getWidth() / 2f;
+        y = tanque.y + tanque.height + 2;
+        velocidadeY = 0f;
+        noChao = false;
+    }
+
+    // ── Utilitários ──────────────────────────────────────────────────
+    public void limite() {
+        if (x < 0)
+            x = 0;
+    }
+
+    public boolean isDentroDoTanque() {
+        return dentroDoTanque;
+    }
+
+    public Array<Tiro> getTiros() {
+        return tiros;
+    }
+
+    public boolean isNoChao() {
+        return noChao;
+    }
+
+    public boolean isAgachado() {
+        return agachado;
+    }
+
+    public boolean isOlhandoDireita() {
+        return olhandoDireita;
+    }
+
     public void fechaimagem() {
-        imagemGatoFrente.dispose();
-        imagemGatoTras.dispose();
-        srTiro.dispose();
-        // imagemGatoAgachado.dispose(); // descomente se criar sprite
-    }
-
-    public void setImagem(Texture imgAtual) {
-        imagemGatoatual = imgAtual;
+        imagemFrente.dispose();
+        imagemTras.dispose();
+        for (Tiro t : tiros) t.dispose();
     }
 }

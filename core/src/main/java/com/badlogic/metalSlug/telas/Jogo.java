@@ -2,7 +2,6 @@ package com.badlogic.metalSlug.telas;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -12,11 +11,13 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.metalSlug.inimigo.Inimigo;
 import com.badlogic.metalSlug.inimigo.boss;
 import com.badlogic.metalSlug.jogador.Player;
 import com.badlogic.metalSlug.jogador.Tiro;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.metalSlug.jogador.Tanque;
+import com.badlogic.metalSlug.jogador.TiroCanhao;
 
 public class Jogo extends ApplicationAdapter implements Screen {
     private OrthographicCamera camera;
@@ -28,6 +29,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
     public Array<Inimigo> inimigos;
     private Rectangle tiro;
     private ShapeRenderer bordaTiro;
+    private Tanque tanque;
 
     private TiledMap map;
     private OrthogonalTiledMapRenderer renderer;
@@ -50,6 +52,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         // camera = new OrthographicCamera();
         // camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
+        tanque = new Tanque(400, 20); // posição inicial do tanque no mapa
         batch = new SpriteBatch();
         inimigo = new Inimigo(384, 243, 35, 39);
         tempo = 0f;
@@ -69,62 +72,59 @@ public class Jogo extends ApplicationAdapter implements Screen {
 
     @Override
     public void render(float delta) {
-        // limpa a tela
         Gdx.gl.glClearColor(0, 0, 0.2f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // camera.update();
-        camera.position.x = gato.x + 32;
-        if (camera.position.x < Gdx.graphics.getWidth() / 2f) {
+        // Câmera segue o gato (ou o tanque se estiver dentro)
+        float centroX = gato.isDentroDoTanque() ? tanque.x + tanque.width / 2f : gato.x + 32;
+        camera.position.x = centroX;
+        if (camera.position.x < Gdx.graphics.getWidth() / 2f)
             camera.position.x = Gdx.graphics.getWidth() / 2f;
-        }
         camera.update();
         renderer.setView(camera);
         renderer.render();
+
         batch.setProjectionMatrix(camera.combined);
 
         tempo += delta;
-        // Dentro do render(), substitua a lógica do tiro antigo por:
-        ShapeRenderer sr = bordaTiro;
-        sr.begin(ShapeRenderer.ShapeType.Filled);
-        for (Tiro t : gato.getTiros()) {
-            sr.setColor(com.badlogic.gdx.graphics.Color.YELLOW);
-            sr.rect(t.x, t.y, t.width, t.height);
 
-            // Colisão com inimigos
-            for (Inimigo ini : inimigos) {
-                if (t.overlaps(ini)) {
-                    ini.recebeDano();
-                }
+        // ── Lógica de entrar/sair do tanque (tecla E) ────────────────────
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
+            if (!gato.isDentroDoTanque() && tanque.playerPerto(gato)) {
+                gato.entrarNoTanque(tanque);
+            } else if (gato.isDentroDoTanque()) {
+                gato.sairDoTanque(tanque);
             }
         }
-        sr.end();
 
-        heli.atualiza(tempo, batch);
-        // movimentação do player
+        // ── Atualiza player e tanque ──────────────────────────────────────
         gato.movimentacaoPlayer();
         gato.limite();
+        tanque.atualizar(delta);
 
-        gato.desenhaTiros(bordaTiro);
-
-        // Colisão dos tiros com inimigos
-        for (Tiro t : gato.getTiros()) {
+        // ── Colisão tiros do player com inimigos ──────────────────────────
+        for (com.badlogic.metalSlug.jogador.Tiro t : gato.getTiros()) {
             for (Inimigo ini : inimigos) {
-                if (t.overlaps(ini)) {
+                if (t.overlaps(ini))
                     ini.recebeDano();
-                }
             }
         }
 
-        batch.begin();
-        for (Tiro t : gato.getTiros()) {
-            gato.desenhaTiros(sr);
+        // ── Colisão tiros do canhão com inimigos ──────────────────────────
+        for (TiroCanhao t : tanque.getTiros()) {
+            for (Inimigo ini : inimigos) {
+                if (t.overlaps(ini))
+                    ini.recebeDano();
+            }
         }
-        gato.desenhaGato(batch);
-        inimigos.get(1).atualizar(tempo, batch);
-        heli.desenha(batch);
-        batch.end();
 
+        // ── Desenho ───────────────────────────────────────────────────────
+        batch.begin();
+        tanque.desenhar(batch); // tanque (e seus tiros) sempre visível
+        gato.desenhaGato(batch); // gato some quando está dentro do tanque
+        gato.desenhaTiros(batch);
+        inimigos.get(1).atualizar(tempo, batch);
+        batch.end();
     }
 
     @Override
@@ -138,7 +138,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
+        camera.setToOrtho(false, width, height);
     }
 
     @Override
