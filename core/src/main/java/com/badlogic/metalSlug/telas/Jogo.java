@@ -16,11 +16,13 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.metalSlug.inimigo.GerenciadorInimigo;
 import com.badlogic.metalSlug.inimigo.Inimigo;
+import com.badlogic.metalSlug.inimigo.TiroBoss;
 import com.badlogic.metalSlug.inimigo.boss;
 import com.badlogic.metalSlug.jogador.Player;
 import com.badlogic.metalSlug.jogador.Tiro;
 import com.badlogic.metalSlug.jogador.Tanque;
 import com.badlogic.metalSlug.jogador.TiroCanhao;
+
 
 public class Jogo extends ApplicationAdapter implements Screen {
     private OrthographicCamera camera;
@@ -28,15 +30,20 @@ public class Jogo extends ApplicationAdapter implements Screen {
     private BitmapFont fonte;
     private Player gato;
     public SpriteBatch batch;
+
     private boss heli;
     private GerenciadorInimigo gerenciadorInimigo;
+
     public float tempo;
 
     private Tanque tanque;
     private Array<Rectangle> barreiras;
+    
+    private Rectangle fronteira;
 
     private TiledMap map;
     private OrthogonalTiledMapRenderer renderer;
+    private boolean aparece = false;
     // private OrthographicCamera camera;
 
     @Override
@@ -50,6 +57,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         fonte.getData().setScale(2.0f);
         fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
         map = new TmxMapLoader().load("missionone.tmx");
+        fronteira = new Rectangle(6600, 1, 1, 500);
 
         float escala = 3.57f;
         renderer = new OrthogonalTiledMapRenderer(map, escala);
@@ -60,7 +68,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         batch = new SpriteBatch();
         gerenciadorInimigo = new GerenciadorInimigo();
         tempo = 0f;
-        heli = new boss(6800, 500, 35, 40);
+        heli = new boss(6800, 800, 35, 40);
     }
 
     @Override
@@ -98,52 +106,70 @@ public class Jogo extends ApplicationAdapter implements Screen {
         gato.checarColisoes(barreiras);
         gato.limite();
         tanque.atualizar(delta);
+
+        heli.soltarBomba(gato);
         tanque.checarColisoes(barreiras);
-        heli.atualiza(tempo, batch);
+        heli.atualiza(batch, gato);
         for (Inimigo inimigo : gerenciadorInimigo.getArrayInimigos()) {
             inimigo.atualiza(gato, barreiras);
         }
         gerenciadorInimigo.remove();
 
         // ── Colisão tiros do player com inimigos ──────────────────────────
+
         Array<Tiro> tirosList = gato.getTiros();
         for (int i = tirosList.size - 1; i >= 0; i--) {
             Tiro t = tirosList.get(i);
-            boolean acertou = false;
+            if(t.overlaps(heli)){
+                heli.recebeDano();
+                gato.setPontos(gato.getPontos() + 100);
+                 t.dispose();
+                tirosList.removeIndex(i);
+                continue;
+            }
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
                 if (t.overlaps(ini)) {
                     ini.recebeDano();
                     gato.setPontos(gato.getPontos() + 100);
-                    acertou = true;
-                    break;
+                    t.dispose();
+                    tirosList.removeIndex(i);
+                    continue;
                 }
-            }
-            if (acertou) {
-                t.dispose();
-                tirosList.removeIndex(i);
             }
         }
 
         // ── Colisão tiros do canhão com inimigos ──────────────────────────
+
         Array<TiroCanhao> canhaoList = tanque.getTiros();
         for (int i = canhaoList.size - 1; i >= 0; i--) {
             TiroCanhao t = canhaoList.get(i);
-            boolean acertou = false;
+            if(t.overlaps(heli)){
+                heli.recebeDano();
+                gato.setPontos(gato.getPontos() + 100);
+
+                t.dispose();
+                canhaoList.removeIndex(i);
+                continue;
+            }
+
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
                 if (t.overlaps(ini)) {
                     ini.recebeDano();
                     gato.setPontos(gato.getPontos() + 100);
-                    acertou = true;
-                    break;
+                    t.dispose();
+                    canhaoList.removeIndex(i);
+                    continue;
                 }
-            }
-            if (acertou) {
-                t.dispose();
-                canhaoList.removeIndex(i);
             }
         }
 
 
+        if(aparece){
+            heli.aparecer();
+        }
+        if(gato.overlaps(fronteira)/*&&gerenciadorInimigo.quantInimigosVivos()==0*/){
+            aparece = true;
+        }
 
         // ── Desenho ───────────────────────────────────────────────────────
         batch.begin();
@@ -156,10 +182,14 @@ public class Jogo extends ApplicationAdapter implements Screen {
         heli.desenha(batch);
 
         batch.end();
+
         batch.setProjectionMatrix(cameraHud.combined);
+
         batch.begin();
+
         fonte.draw(batch, "pontos: " + gato.getPontos(), 20, Gdx.graphics.getHeight() - 20);
         fonte.draw(batch, "vidas: " + gato.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
+
 
         batch.end();
     }
@@ -170,7 +200,6 @@ public class Jogo extends ApplicationAdapter implements Screen {
         renderer.dispose();
         gato.fechaimagem();
         batch.dispose();
-        heli.dispose();
         fonte.dispose();
     }
 

@@ -51,11 +51,12 @@ public class Inimigo extends Rectangle {
 
     public void atualiza(Player player, Array<Rectangle> barreiras){
         float distancia = Math.abs(player.x - x);
+        float distanciay = Math.abs(player.y - y);
         if (morrendo) {
             morrer();
             return;
         }
-        if(distancia  < 200 && !assustou){
+        if(distancia  < 200 && distanciay<50 && !assustou){
             assustar();
             if(texturaespecifica.getAnimacaoAsustados().isAnimationFinished(tempoAcao)){
                 assustou = true;
