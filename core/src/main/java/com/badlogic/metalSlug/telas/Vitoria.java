@@ -10,7 +10,7 @@ public class Vitoria extends TelaBase {
     @Override
     public void funcaoBotao() {
         //vai levar pra proxima fase quando existir uma
-        ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Jogo2());
+        ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Jogo1(2));
     }
 } 
     
