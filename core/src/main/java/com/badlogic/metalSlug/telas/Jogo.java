@@ -51,11 +51,10 @@ public class Jogo extends ApplicationAdapter implements Screen {
         fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
         map = new TmxMapLoader().load("missionone.tmx");
 
-        
-        float escala=3.57f;
+        float escala = 3.57f;
         renderer = new OrthogonalTiledMapRenderer(map, escala);
         criarBarreirasDoMapa(map, escala);
-        
+
         gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
         tanque = new Tanque(400, 32); // posição inicial do tanque no mapa
         batch = new SpriteBatch();
@@ -74,8 +73,8 @@ public class Jogo extends ApplicationAdapter implements Screen {
         camera.position.x = centroX;
         if (camera.position.x < Gdx.graphics.getWidth() / 2f)
             camera.position.x = Gdx.graphics.getWidth() / 2f;
-        float escala = 1800*3.57f;
-        if(camera.position.x > escala)
+        float escala = 1800 * 3.57f;
+        if (camera.position.x > escala)
             camera.position.x = escala;
         camera.update();
         renderer.setView(camera);
@@ -107,25 +106,44 @@ public class Jogo extends ApplicationAdapter implements Screen {
         gerenciadorInimigo.remove();
 
         // ── Colisão tiros do player com inimigos ──────────────────────────
-        for (Tiro t : gato.getTiros()) {
+        Array<Tiro> tirosList = gato.getTiros();
+        for (int i = tirosList.size - 1; i >= 0; i--) {
+            Tiro t = tirosList.get(i);
+            boolean acertou = false;
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
-                if (t.overlaps(ini)){
+                if (t.overlaps(ini)) {
                     ini.recebeDano();
-                    gato.setPontos( gato.getPontos() + 100);
+                    gato.setPontos(gato.getPontos() + 100);
+                    acertou = true;
+                    break;
                 }
-                    
+            }
+            if (acertou) {
+                t.dispose();
+                tirosList.removeIndex(i);
             }
         }
 
         // ── Colisão tiros do canhão com inimigos ──────────────────────────
-        for (TiroCanhao t : tanque.getTiros()) {
+        Array<TiroCanhao> canhaoList = tanque.getTiros();
+        for (int i = canhaoList.size - 1; i >= 0; i--) {
+            TiroCanhao t = canhaoList.get(i);
+            boolean acertou = false;
             for (Inimigo ini : gerenciadorInimigo.getArrayInimigos()) {
-                if (t.overlaps(ini)){
+                if (t.overlaps(ini)) {
                     ini.recebeDano();
-                    gato.setPontos( gato.getPontos() + 100);
+                    gato.setPontos(gato.getPontos() + 100);
+                    acertou = true;
+                    break;
                 }
             }
+            if (acertou) {
+                t.dispose();
+                canhaoList.removeIndex(i);
+            }
         }
+
+
 
         // ── Desenho ───────────────────────────────────────────────────────
         batch.begin();
@@ -140,9 +158,9 @@ public class Jogo extends ApplicationAdapter implements Screen {
         batch.end();
         batch.setProjectionMatrix(cameraHud.combined);
         batch.begin();
-        fonte.draw(batch, "pontos: "+gato.getPontos(), 20, Gdx.graphics.getHeight() - 20);
-        fonte.draw(batch, "vidas: "+gato.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
-        
+        fonte.draw(batch, "pontos: " + gato.getPontos(), 20, Gdx.graphics.getHeight() - 20);
+        fonte.draw(batch, "vidas: " + gato.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
+
         batch.end();
     }
 
@@ -178,6 +196,7 @@ public class Jogo extends ApplicationAdapter implements Screen {
         // TODO Auto-generated method stub
 
     }
+
     private void criarBarreirasDoMapa(TiledMap mapa, float escala) {
         if (mapa.getLayers().get("Ground") != null) {
             for (MapObject objeto : mapa.getLayers().get("Ground").getObjects()) {

@@ -12,11 +12,18 @@ public class Player extends Rectangle {
     private int pontos;
 
     // ── Texturas ──────────────────────────────────────────────────
-    private final Texture imagemFrente = new Texture("gatoFrente.png");
-    private final Texture imagemTras = new Texture("gatoTras.png");
-    private Texture imagemAtual;
+    private final Texture texAndando;         // frente1.png
+    private final Texture texAtirandoFrente;  // atirando1.png
+    private final Texture texAtirandoCima;    // atirando2.png
+    private final Texture texAgachado;        // agachado.png
+    private Texture texAtual;
 
-    // ── Física ───────────────────────────────────────────────────────
+    // ── Flash de tiro ────────────────────────────────────────────
+    private boolean atirando = false;
+    private float tempoAtirando = 0f;
+    private static final float DURACAO_FLASH = 0.3f;
+
+    // ── Física ───────────────────────────────────────────────────
     private float velocidadeY = 0f;
     private static final float GRAVIDADE = -800f;
     private static final float FORCA_PULO = 550f;
@@ -25,32 +32,37 @@ public class Player extends Rectangle {
     private boolean noChao = true;
     private boolean agachado = false;
     private boolean mirandoCima = false;
+    private boolean movendo = false;
 
-    private static final int ALTURA_NORMAL = 64;
+    private static final int ALTURA_NORMAL   = 64;
     private static final int ALTURA_AGACHADO = 40;
 
-    // ── Direção ──────────────────────────────────────────────────────
+    // ── Direção ──────────────────────────────────────────────────
     private boolean olhandoDireita = true;
 
-    // ── Tiros do player ──────────────────────────────────────────────
+    // ── Tiros ────────────────────────────────────────────────────
     private final Array<Tiro> tiros = new Array<>();
     private static final float VELOCIDADE_TIRO = 500f;
 
-    // ── Estado tanque ────────────────────────────────────────────────
+    // ── Tanque ───────────────────────────────────────────────────
     private boolean dentroDoTanque = false;
 
-    // ── Construtor ───────────────────────────────────────────────────
+    // ── Construtor ───────────────────────────────────────────────
     public Player(int x, int y, int w, int h) {
         setX(x); setY(y); setWidth(w); setHeight(h);
-        imagemAtual = imagemFrente;
-        vidas=5;
-        pontos =0;
+        vidas  = 5;
+        pontos = 0;
+
+        texAndando        = new Texture("frente1.png");
+        texAtirandoFrente = new Texture("atirando1.png");
+        texAtirandoCima   = new Texture("atirando2.png");
+        texAgachado       = new Texture("agachado.png");
+        texAtual          = texAndando;
     }
 
-    // ── Update principal ─────────────────────────────────────────────
+    // ── Update principal ─────────────────────────────────────────
     public void movimentacaoPlayer() {
-        if (dentroDoTanque)
-            return; // controle passa para o Tanque
+        if (dentroDoTanque) return;
 
         float delta = Gdx.graphics.getDeltaTime();
         trataMovimentoHorizontal(delta);
@@ -58,17 +70,22 @@ public class Player extends Rectangle {
         trataPulo();
         aplicaGravidade(delta);
         trataDisparo(delta);
+        atualizaTextura(delta);   // sempre por último
     }
 
     private void trataMovimentoHorizontal(float delta) {
         float vel = agachado ? 80f : 200f;
+        movendo = false;
+
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {
             olhandoDireita = false;
             x -= vel * delta;
+            movendo = true;
         }
         if (Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)) {
             olhandoDireita = true;
             x += vel * delta;
+            movendo = true;
         }
     }
 
@@ -95,51 +112,83 @@ public class Player extends Rectangle {
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
         y += velocidadeY * delta;
-        if(y<-100){
-            y=300; //ele vai subir bastante se o gato cair od telhado
+        if (y < -100) {
+            y = 300;
             velocidadeY = 0;
         }
     }
-    
 
-private void trataDisparo(float delta) {
-    // Detecta se está mirando pra cima
-    mirandoCima = Gdx.input.isKeyPressed(Keys.UP) || Gdx.input.isKeyPressed(Keys.W);
+    private void trataDisparo(float delta) {
+        mirandoCima = Gdx.input.isKeyPressed(Keys.UP) || Gdx.input.isKeyPressed(Keys.W);
+        boolean diagonal = mirandoCima && movendo;
 
-    if (Gdx.input.isKeyJustPressed(Keys.L)) {
-        float velX, velY, tiroX, tiroY;
+        // Conta down do flash
+        if (atirando) {
+            tempoAtirando -= delta;
+            if (tempoAtirando <= 0) atirando = false;
+        }
 
-        if (mirandoCima) {
-            // Tiro reto pra cima
-            velX  = 0f;
-            velY  = VELOCIDADE_TIRO;
-            tiroX = x + getWidth() / 2f - 8;   // centralizado
-            tiroY = y + getHeight();             // saindo do topo
+        if (Gdx.input.isKeyJustPressed(Keys.L)) {
+            atirando      = true;
+            tempoAtirando = DURACAO_FLASH;
+
+            float velX, velY, tiroX, tiroY;
+
+            if (diagonal) {
+                // 45 graus
+                float d = VELOCIDADE_TIRO * 0.707f;
+                velX  = olhandoDireita ? d : -d;
+                velY  = d;
+                tiroX = olhandoDireita ? x + getWidth() : x - 16;
+                tiroY = y + getHeight() * 0.75f;
+            } else if (mirandoCima) {
+                velX  = 0f;
+                velY  = VELOCIDADE_TIRO;
+                tiroX = x + getWidth() / 2f - 8;
+                tiroY = y + getHeight();
+            } else {
+                velX  = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
+                velY  = 0f;
+                tiroX = olhandoDireita ? x + getWidth() : x - 16;
+                tiroY = y + getHeight() / 2f;
+            }
+            tiros.add(new Tiro(tiroX, tiroY, velX, velY));
+        }
+
+        for (int i = tiros.size - 1; i >= 0; i--) {
+            tiros.get(i).atualizar(delta);
+            float tx = tiros.get(i).x;
+            float ty = tiros.get(i).y;
+            if (tx > 8000 || tx < -200 || ty > 2000 || ty < -100) {
+                tiros.get(i).dispose();
+                tiros.removeIndex(i);
+            }
+        }
+    }
+
+    // ── Lógica de qual textura mostrar ───────────────────────────
+    private void atualizaTextura(float delta) {
+        if (agachado) {
+            texAtual = texAgachado;
+        } else if (atirando && mirandoCima) {
+            texAtual = texAtirandoCima;
+        } else if (atirando) {
+            texAtual = texAtirandoFrente;
         } else {
-            // Tiro horizontal normal
-            velX  = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
-            velY  = 0f;
-            tiroX = olhandoDireita ? x + getWidth() : x - 16;
-            tiroY = y + getHeight() / 2f;
+            texAtual = texAndando; // parado ou andando
         }
-        tiros.add(new Tiro(tiroX, tiroY, velX, velY));
     }
 
-    // Remoção de tiros fora da tela (adicione verificação vertical)
-    for (int i = tiros.size - 1; i >= 0; i--) {
-        tiros.get(i).atualizar(delta);
-        float tx = tiros.get(i).x;
-        float ty = tiros.get(i).y;
-        if (tx > 8000 || tx < -200 || ty > 2000 || ty < -100) {
-            tiros.get(i).dispose();
-            tiros.removeIndex(i);
-        }
-    }
-}
-    // ── Desenho ──────────────────────────────────────────────────────
+    // ── Desenho ──────────────────────────────────────────────────
     public void desenhaGato(SpriteBatch batch) {
-        if (dentroDoTanque) return;   // não desenha o gato quando está no tanque
-        batch.draw(imagemAtual, x, y, getWidth(), getHeight());
+        if (dentroDoTanque) return;
+
+        if (olhandoDireita) {
+            batch.draw(texAtual, x, y, getWidth(), getHeight());
+        } else {
+            // Espelha horizontalmente
+            batch.draw(texAtual, x + getWidth(), y, -getWidth(), getHeight());
+        }
     }
 
     public void desenhaTiros(SpriteBatch batch) {
@@ -148,11 +197,10 @@ private void trataDisparo(float delta) {
         }
     }
 
-    // ── Entrar / Sair do tanque ──────────────────────────────────────
+    // ── Tanque ───────────────────────────────────────────────────
     public void entrarNoTanque(Tanque tanque) {
         dentroDoTanque = true;
         tanque.setOcupado(true);
-        // Esconde o player dentro do tanque
         x = tanque.getPlayerX();
         y = tanque.getPlayerY();
     }
@@ -160,74 +208,53 @@ private void trataDisparo(float delta) {
     public void sairDoTanque(Tanque tanque) {
         dentroDoTanque = false;
         tanque.setOcupado(false);
-        // Aparece em cima do tanque
         x = tanque.x + tanque.width / 2f - getWidth() / 2f;
         y = tanque.y + tanque.height + 2;
         velocidadeY = 0f;
         noChao = false;
     }
 
-    // ── Utilitários ──────────────────────────────────────────────────
+    // ── Utilitários ──────────────────────────────────────────────
     public void limite() {
-        if (x < 0)
-            x = 0;
-        float escala = 1950*3.57f;
-        if(x > escala)
-            x = escala;
+        if (x < 0) x = 0;
+        float escala = 1950 * 3.57f;
+        if (x > escala) x = escala;
     }
 
-    public boolean isDentroDoTanque() {
-        return dentroDoTanque;
-    }
-
-    public Array<Tiro> getTiros() {
-        return tiros;
-    }
-
-    public boolean isNoChao() {
-        return noChao;
-    }
-
-    public boolean isAgachado() {
-        return agachado;
-    }
-
-    public boolean isOlhandoDireita() {
-        return olhandoDireita;
-    }
-
-    public void fechaimagem() {
-        imagemFrente.dispose();
-        imagemTras.dispose();
-        for (Tiro t : tiros) t.dispose();
-    }
     public void checarColisoes(Array<Rectangle> barreiras) {
-        if (velocidadeY <= 0) { 
-            noChao = false; 
-        }
+        if (velocidadeY <= 0) noChao = false;
 
         for (Rectangle barreira : barreiras) {
             if (this.overlaps(barreira)) {
-                
                 if (velocidadeY <= 0 && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
-                    y = barreira.y + barreira.height; 
+                    y = barreira.y + barreira.height;
                     velocidadeY = 0f;
                     noChao = true;
                     break;
                 }
             }
         }
+        
     }
 
-    public int getVidas() {
-        return vidas;
+    public void fechaimagem() {
+        texAndando.dispose();
+        texAtirandoFrente.dispose();
+        texAtirandoCima.dispose();
+        texAgachado.dispose();
+        for (Tiro t : tiros) t.dispose();
     }
 
-    public int getPontos() {
-        return pontos;
-    }
-    
-    public void setPontos(int pontos) {
-        this.pontos = pontos;
-    }
+    public boolean isDentroDoTanque() { return dentroDoTanque; }
+    public Array<Tiro> getTiros()     { return tiros; }
+    public boolean isNoChao()         { return noChao; }
+    public boolean isAgachado()       { return agachado; }
+    public boolean isOlhandoDireita() { return olhandoDireita; }
+    public int getVidas()             { return vidas; }
+    public int getPontos()            { return pontos; }
+
+
+
+    public void setVidas(int vidas)   { this.vidas = vidas; }
+    public void setPontos(int pontos) { this.pontos = pontos; }
 }
