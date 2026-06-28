@@ -32,6 +32,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     private TiledMap map;
     private OrthogonalTiledMapRenderer renderer;
     private Array<Rectangle> barreiras;
+    float escala;
 
     private Player gato;
     private Tanque tanque;
@@ -50,16 +51,18 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     public void show() {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
         cameraHud = new OrthographicCamera();
         cameraHud.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         fonte = new BitmapFont();
         fonte.getData().setScale(2.0f);
-        fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        //fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+
         batch = new SpriteBatch();
         tempo = 0f;
 
         map = new TmxMapLoader().load("missionone.tmx");
-        float escala = 3.57f;
+        escala = 3.57f;
         renderer = new OrthogonalTiledMapRenderer(map, escala);
         barreiras = new Array<Rectangle>();
         criarBarreirasDoMapa(map, escala);
@@ -80,9 +83,9 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         camera.position.x = centroX;
         if (camera.position.x < Gdx.graphics.getWidth() / 2f)
             camera.position.x = Gdx.graphics.getWidth() / 2f;
-        float escala = 1800 * 3.57f;
-        if (camera.position.x > escala)
-            camera.position.x = escala;
+        float escalaCamera = 1800 * 3.57f;
+        if (camera.position.x > escalaCamera)
+            camera.position.x = escalaCamera;
         camera.update();
         renderer.setView(camera);
         renderer.render();
@@ -98,7 +101,24 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         desenharObjetos();
 
         if (!heli.getestaVivo()) {
-            ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Jogo1(2));
+            ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Vitoria());
+        }
+
+        switch (gato.getVidas()) {
+            case 5:
+            case 4:
+                fonte.setColor(com.badlogic.gdx.graphics.Color.GREEN);
+                break;
+            case 3:
+            case 2:
+                fonte.setColor(com.badlogic.gdx.graphics.Color.YELLOW);
+                break;
+            case 1:
+                fonte.setColor(com.badlogic.gdx.graphics.Color.RED);
+                break;
+            case 0:
+                ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Derrota());
+                break;
         }
     }
 
