@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-public class Player extends Rectangle {
+public class Player {
     private int vidas;
     private int pontos;
 
@@ -17,7 +17,7 @@ public class Player extends Rectangle {
     private final Texture texAtirandoCima;    // atirando2.png
     private final Texture texAgachado;        // agachado.png
     private Texture texAtual;
-
+    private Rectangle hitbox;
     // ── Flash de tiro ────────────────────────────────────────────
     private boolean atirando = false;
     private float tempoAtirando = 0f;
@@ -48,7 +48,7 @@ public class Player extends Rectangle {
 
     // ── Construtor ───────────────────────────────────────────────
     public Player(int x, int y, int w, int h) {
-        setX(x); setY(y); setWidth(w); setHeight(h);
+        hitbox = new Rectangle(x, y, w, h);
         vidas  = 5;
         pontos = 0;
 
@@ -78,12 +78,12 @@ public class Player extends Rectangle {
 
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {
             olhandoDireita = false;
-            x -= vel * delta;
+            hitbox.x -= vel * delta;
             movendo = true;
         }
         if (Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)) {
             olhandoDireita = true;
-            x += vel * delta;
+            hitbox.x += vel * delta;
             movendo = true;
         }
     }
@@ -93,10 +93,10 @@ public class Player extends Rectangle {
                 || Gdx.input.isKeyPressed(Keys.S);
         if (querAgachar && !agachado && noChao) {
             agachado = true;
-            setHeight(ALTURA_AGACHADO);
+            getHitbox().setHeight(ALTURA_AGACHADO);
         } else if (!querAgachar && agachado) {
             agachado = false;
-            setHeight(ALTURA_NORMAL);
+            getHitbox().setHeight(ALTURA_NORMAL);
         }
     }
 
@@ -110,9 +110,9 @@ public class Player extends Rectangle {
 
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
-        y += velocidadeY * delta;
-        if (y < -100) {
-            y = 300;
+        getHitbox().y += velocidadeY * delta;
+        if (getHitbox().y < -100) {
+            getHitbox().y = 300;
             velocidadeY = 0;
         }
     }
@@ -138,26 +138,26 @@ public class Player extends Rectangle {
                 float d = VELOCIDADE_TIRO * 0.707f;
                 velX  = olhandoDireita ? d : -d;
                 velY  = d;
-                tiroX = olhandoDireita ? x + getWidth() : x - 16;
-                tiroY = y + getHeight() * 0.75f;
+                tiroX = olhandoDireita ? hitbox.x + hitbox.getWidth() : hitbox.x - 16;
+                tiroY = hitbox.y + hitbox.getHeight() * 0.75f;
             } else if (mirandoCima) {
                 velX  = 0f;
                 velY  = VELOCIDADE_TIRO;
-                tiroX = x + getWidth() / 2f - 8;
-                tiroY = y + getHeight();
+                tiroX = hitbox.x + hitbox.getWidth() / 2f - 8;
+                tiroY = hitbox.y + hitbox.getHeight();
             } else {
                 velX  = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
                 velY  = 0f;
-                tiroX = olhandoDireita ? x + getWidth() : x - 16;
-                tiroY = y + getHeight() / 2f;
+                tiroX = olhandoDireita ? hitbox.x + hitbox.getWidth() : hitbox.x - 16;
+                tiroY = hitbox.y + hitbox.getHeight() / 2f;
             }
             tiros.add(new Tiro(tiroX, tiroY, velX, velY));
         }
 
         for (int i = tiros.size - 1; i >= 0; i--) {
             tiros.get(i).atualizar(delta);
-            float tx = tiros.get(i).x;
-            float ty = tiros.get(i).y;
+            float tx = tiros.get(i).getHitbox().x;
+            float ty = tiros.get(i).getHitbox().y;
             if (tx > 8000 || tx < -200 || ty > 2000 || ty < -100) {
                 tiros.get(i).dispose();
                 tiros.removeIndex(i);
@@ -183,16 +183,16 @@ public class Player extends Rectangle {
         if (dentroDoTanque) return;
 
         if (olhandoDireita) {
-            batch.draw(texAtual, x, y, getWidth(), getHeight());
+            batch.draw(texAtual, hitbox.x, hitbox.y, hitbox.getWidth(), hitbox.getHeight());
         } else {
             // Espelha horizontalmente
-            batch.draw(texAtual, x + getWidth(), y, -getWidth(), getHeight());
+            batch.draw(texAtual, hitbox.x + hitbox.getWidth(), hitbox.y, -hitbox.getWidth(), hitbox.getHeight());
         }
     }
 
     public void desenhaTiros(SpriteBatch batch) {
         for (Tiro t : tiros) {
-            batch.draw(t.textura, t.x, t.y, t.width, t.height);
+            t.desenha(batch);
         }
     }
 
@@ -200,33 +200,33 @@ public class Player extends Rectangle {
     public void entrarNoTanque(Tanque tanque) {
         dentroDoTanque = true;
         tanque.setOcupado(true);
-        x = tanque.getPlayerX();
-        y = tanque.getPlayerY();
+        hitbox.x = tanque.getPlayerX();
+        hitbox.y = tanque.getPlayerY();
     }
 
     public void sairDoTanque(Tanque tanque) {
         dentroDoTanque = false;
         tanque.setOcupado(false);
-        x = tanque.x + tanque.width / 2f - getWidth() / 2f;
-        y = tanque.y + tanque.height + 2;
+        hitbox.x = tanque.getHitbox().x + tanque.getHitbox().width / 2f - hitbox.getWidth() / 2f;
+        hitbox.y = tanque.getHitbox().y + tanque.getHitbox().height + 2;
         velocidadeY = 0f;
         noChao = false;
     }
 
     // ── Utilitários ──────────────────────────────────────────────
     public void limite() {
-        if (x < 0) x = 0;
+        if (hitbox.x < 0) hitbox.x = 0;
         float escala = 1950 * 3.57f;
-        if (x > escala) x = escala;
+        if (hitbox.x > escala) hitbox.x = escala;
     }
 
     public void checarColisoes(Array<Rectangle> barreiras) {
         if (velocidadeY <= 0) noChao = false;
 
         for (Rectangle barreira : barreiras) {
-            if (this.overlaps(barreira)) {
-                if (velocidadeY <= 0 && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
-                    y = barreira.y + barreira.height;
+            if (hitbox.overlaps(barreira)) {
+                if (velocidadeY <= 0 && (hitbox.y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
+                    hitbox.y = barreira.y + barreira.height;
                     velocidadeY = 0f;
                     noChao = true;
                     break;
@@ -256,4 +256,8 @@ public class Player extends Rectangle {
 
     public void setVidas(int vidas)   { this.vidas = vidas; }
     public void setPontos(int pontos) { this.pontos = pontos; }
+
+    public Rectangle getHitbox() {
+        return hitbox;
+    }
 }

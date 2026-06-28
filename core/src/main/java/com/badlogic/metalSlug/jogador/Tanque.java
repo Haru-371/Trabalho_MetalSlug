@@ -8,11 +8,12 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-public class Tanque extends Rectangle {
+public class Tanque {
 
     // ── Textura ───────────────────
     private final Texture texturaFrente;
     private final Texture texturaAtras;
+    private Rectangle hitbox;
 
     // ── Física ───────────────────────────────────────────────────────
     private float velocidadeY = 0f;
@@ -34,7 +35,7 @@ public class Tanque extends Rectangle {
 
     // ── Construtor ───────────────────────────────────────────────────
     public Tanque(float x, float y) {
-        set(x, y, 96, 48); // largura 96, altura 48
+        hitbox = new Rectangle(x, y, 96, 48); // largura 96, altura 48
         texturaFrente = new Texture(Gdx.files.internal("tanque_frente.png"));
         texturaAtras = new Texture(Gdx.files.internal("tanque_tras.png"));
     }
@@ -53,21 +54,21 @@ public class Tanque extends Rectangle {
     private void trataMovimento(float delta) {
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {
             olhandoDireita = false;
-            x -= VEL_TANQUE * delta;
+            hitbox.x -= VEL_TANQUE * delta;
         }
         if (Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyPressed(Keys.D)) {
             olhandoDireita = true;
-            x += VEL_TANQUE * delta;
+            hitbox.x += VEL_TANQUE * delta;
         }
-        if (x < 0)
-            x = 0;
+        if (hitbox.x < 0)
+            hitbox.x = 0;
     }
 
     private void aplicaGravidade(float delta) {
         velocidadeY += GRAVIDADE * delta;
-        y += velocidadeY * delta;
-        if (y <= CHAO_Y) { // fallback caso não haja barreira
-            y = CHAO_Y;
+        hitbox.y += velocidadeY * delta;
+        if (hitbox.y <= CHAO_Y) { // fallback caso não haja barreira
+            hitbox.y = CHAO_Y;
             velocidadeY = 0f;
         }
     }
@@ -76,10 +77,10 @@ public class Tanque extends Rectangle {
         if (velocidadeY <= 0) {
         }
         for (Rectangle barreira : barreiras) {
-            if (this.overlaps(barreira)) {
+            if (hitbox.overlaps(barreira)) {
                 if (velocidadeY <= 0
-                        && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
-                    y = barreira.y + barreira.height;
+                        && (hitbox.y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
+                    hitbox.y = barreira.y + barreira.height;
                     velocidadeY = 0f;
                     break;
                 }
@@ -91,8 +92,8 @@ public class Tanque extends Rectangle {
         tempoCooldown -= delta;
         if (Gdx.input.isKeyJustPressed(Keys.L) && tempoCooldown <= 0f) {
             float velX = olhandoDireita ? VEL_TIRO : -VEL_TIRO;
-            float tiroX = olhandoDireita ? x + width : x - 20;
-            float tiroY = y + height * 0.6f; // altura do cano
+            float tiroX = olhandoDireita ? hitbox.x + hitbox.width : hitbox.x - 20;
+            float tiroY = hitbox.y + hitbox.height * 0.6f; // altura do cano
             tiros.add(new TiroCanhao(tiroX, tiroY, velX));
             tempoCooldown = COOLDOWN;
         }
@@ -101,7 +102,7 @@ public class Tanque extends Rectangle {
     private void atualizaTiros(float delta) {
         for (int i = tiros.size - 1; i >= 0; i--) {
             tiros.get(i).atualizar(delta);
-            float tx = tiros.get(i).x;
+            float tx = tiros.get(i).getHitbox().x;
             if (tx > 8000 || tx < -200) {
                 tiros.get(i).dispose();
                 tiros.removeIndex(i);
@@ -112,26 +113,26 @@ public class Tanque extends Rectangle {
     // ── Desenho ──────────────────────────────────────────────────────
     public void desenhar(SpriteBatch batch) {
         Texture texAtual = olhandoDireita ? texturaFrente : texturaAtras;
-        batch.draw(texAtual, x, y, width, height);
+        batch.draw(texAtual, hitbox.x, hitbox.y, hitbox.width, hitbox.height);
 
         for (TiroCanhao t : tiros) {
-            batch.draw(t.textura, t.x, t.y, t.width, t.height);
+            batch.draw(t.textura, t.getHitbox().x, t.getHitbox().y, t.getHitbox().width, t.getHitbox().height);
         }
     }
 
     // ── Indicador "aperte E" quando player está perto ────────────────
     public boolean playerPerto(Rectangle player) {
-        float distancia = Math.abs((player.x + player.width / 2f) - (x + width / 2f));
+        float distancia = Math.abs((player.x + player.width / 2f) - (hitbox.x + hitbox.width / 2f));
         return distancia < 80f && !ocupado;
     }
 
     // ── Posição do player em cima do tanque ──────────────────────────
     public float getPlayerX() {
-        return x + width / 2f - 32;
+        return hitbox.x + hitbox.width / 2f - 32;
     }
 
     public float getPlayerY() {
-        return y + height;
+        return hitbox.y + hitbox.height;
     }
 
     // ── Getters / Setters ────────────────────────────────────────────
@@ -156,5 +157,9 @@ public class Tanque extends Rectangle {
         texturaAtras.dispose();
         for (TiroCanhao t : tiros)
             t.dispose();
+    }
+
+    public Rectangle getHitbox() {
+        return hitbox;
     }
 }

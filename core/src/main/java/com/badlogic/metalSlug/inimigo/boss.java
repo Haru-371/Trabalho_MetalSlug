@@ -8,7 +8,7 @@ import com.badlogic.metalSlug.inimigo.texturas.TexturaBoss;
 import com.badlogic.metalSlug.inimigo.texturas.TexturaExplosao;
 import com.badlogic.metalSlug.jogador.Player;
 
-public class boss extends Inimigo{
+public class Boss extends Inimigo{
     
     private TexturaBoss texturas;
     private TextureRegion texturaHelice;
@@ -20,7 +20,7 @@ public class boss extends Inimigo{
 
     private GerenciaTiro tiros;
 
-    public boss(int x, int y, int fase) {
+    public Boss(int x, int y, int fase) {
         super(fase == 1 ? 20 : 30);
 
         texturas = new TexturaBoss();
@@ -61,10 +61,10 @@ public class boss extends Inimigo{
             }
         } else {
             if (hitbox.y <= 500) {
-                if (hitbox.x + hitbox.getWidth() / 2 < player.x) {
+                if (hitbox.x + hitbox.getWidth() / 2 < player.getHitbox().x) {
                     hitbox.x++;
                 }
-                if (hitbox.x + hitbox.getWidth() / 2 > player.x) {
+                if (hitbox.x + hitbox.getWidth() / 2 > player.getHitbox().x) {
                     hitbox.x--;
                 }
             }

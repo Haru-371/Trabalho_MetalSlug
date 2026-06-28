@@ -3,9 +3,10 @@ package com.badlogic.metalSlug.inimigo;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.metalSlug.GameObject;
 import com.badlogic.metalSlug.jogador.Player;
 
-public class Inimigo {
+public class Inimigo extends GameObject{
     protected int vida;
     protected boolean estaVivo;
     protected Rectangle hitbox;

@@ -10,7 +10,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.metalSlug.jogador.Player;
 
-public class GerenciaTiro {
+public class GerenciaTiro{
     private Array<TiroBoss> tiros;
     private float ultimabomba;
     private int tempoDefinido;
@@ -41,7 +41,7 @@ public class GerenciaTiro {
         }
     }
 
-    public void atualiza(boss boss){
+    public void atualiza(Boss boss){
         if(boss.getHitbox().y<=500){
             if (boss.getestaVivo() && TimeUtils.nanoTime() - ultimabomba > tempoDefinido) {
                 spawnTiros(boss.getHitbox());
@@ -62,18 +62,18 @@ public class GerenciaTiro {
         }
     }
 
-    public void soltarBomba(Player player, boss boss) {
+    public void soltarBomba(Player player, Boss boss) {
         if (boss.getHitbox().y <= 500) {
             for (Iterator<TiroBoss> iter = tiros.iterator(); iter.hasNext();) {
-                TiroBoss gota = iter.next();
+                TiroBoss tiro = iter.next();
 
-                gota.moveY(-1 * Gdx.graphics.getDeltaTime());
+                tiro.moveY(-1 * Gdx.graphics.getDeltaTime());
 
                 // O teste para retirar a gota vai para a gota.
-                if (gota.saiuDaTela() == true) {
+                if (tiro.saiuDaTela() == true) {
                     iter.remove();
                 }
-                if (gota.overlaps(player)) {
+                if (tiro.getHitbox().overlaps(player.getHitbox())) {
                     boss.darDano(player);
                     iter.remove();
                 }

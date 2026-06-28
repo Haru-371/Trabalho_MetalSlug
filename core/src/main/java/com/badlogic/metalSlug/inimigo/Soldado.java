@@ -13,7 +13,6 @@ public class Soldado extends Inimigo{
     private float tempoAcao = 0;
     private boolean morrendo = false;
     private float xInicial;
-    float deslocamento =0;
     private float velocidade;
 
     private boolean direita = false;
@@ -46,8 +45,8 @@ public class Soldado extends Inimigo{
 
     @Override
     public void atualiza(Player player){
-        float distancia = Math.abs(player.x - hitbox.x);
-        float distanciay = Math.abs(player.y - hitbox.y);
+        float distancia = Math.abs(player.getHitbox().x - hitbox.x);
+        float distanciay = Math.abs(player.getHitbox().y - hitbox.y);
         if (morrendo) {
             morrer();
             return;
@@ -63,9 +62,9 @@ public class Soldado extends Inimigo{
             if(distancia<3){
                 atacar(player);
                 
-            }else if(hitbox.x<player.x){
+            }else if(hitbox.x<player.getHitbox().x){
                 andar(1);
-            }else if (hitbox.x>player.x){
+            }else if (hitbox.x>player.getHitbox().x){
                 andar(-1);
             }
             
