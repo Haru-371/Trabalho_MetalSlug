@@ -13,20 +13,25 @@ import com.badlogic.metalSlug.jogador.Player;
 public class GerenciaTiro {
     private Array<TiroBoss> tiros;
     private float ultimabomba;
-    private int tempoDefinido = 1000000000;
+    private int tempoDefinido;
 
-    public GerenciaTiro(boss boss){
+    public GerenciaTiro(Rectangle rect, int fase){
+        if(fase==1){
+            tempoDefinido = 1000000000;
+        }else{
+            tempoDefinido = 800000000;
+        }
         tiros = new Array<TiroBoss>();
-        spawnTiros(boss);
+        spawnTiros(rect);
     }
 
-    public void spawnTiros(boss boss) {
+    public void spawnTiros(Rectangle rect) {
         Rectangle tiro = new Rectangle();
         tiro.x = MathUtils.random(0, 800 - 64);
         tiro.y = 480;
         tiro.width = 64;
         tiro.height = 64;
-        tiros.add(new TiroBoss(boss.x+boss.getWidth()/2, boss.y));
+        tiros.add(new TiroBoss(rect.x+rect.getWidth()/2, rect.y));
         ultimabomba = TimeUtils.nanoTime();
     }
 
@@ -37,15 +42,15 @@ public class GerenciaTiro {
     }
 
     public void atualiza(boss boss){
-        if(boss.y<=500){
-            if (boss.getEstaVivo() && TimeUtils.nanoTime() - ultimabomba > tempoDefinido) {
-                spawnTiros(boss);
+        if(boss.getHitbox().y<=500){
+            if (boss.getestaVivo() && TimeUtils.nanoTime() - ultimabomba > tempoDefinido) {
+                spawnTiros(boss.getHitbox());
 
             }
 
         }
         
-        if (!boss.getEstaVivo()) {
+        if (!boss.getestaVivo()) {
             tiros.clear();
         }
 
@@ -58,7 +63,7 @@ public class GerenciaTiro {
     }
 
     public void soltarBomba(Player player, boss boss) {
-        if (boss.y <= 500) {
+        if (boss.getHitbox().y <= 500) {
             for (Iterator<TiroBoss> iter = tiros.iterator(); iter.hasNext();) {
                 TiroBoss gota = iter.next();
 
@@ -69,6 +74,7 @@ public class GerenciaTiro {
                     iter.remove();
                 }
                 if (gota.overlaps(player)) {
+                    boss.darDano(player);
                     iter.remove();
                 }
             }

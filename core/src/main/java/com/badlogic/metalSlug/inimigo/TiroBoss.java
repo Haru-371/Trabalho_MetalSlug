@@ -4,6 +4,7 @@ package com.badlogic.metalSlug.inimigo;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.metalSlug.inimigo.texturas.TexturaBoss;
 
 public class TiroBoss extends Rectangle{
     public float velocidadeY =200f;

@@ -4,11 +4,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;
 
 public class GerenciadorInimigo {
-    private Array<Inimigo> inimigos;
+    private Array<Soldado> inimigos;
+    private int fase;
 
-    public GerenciadorInimigo() {
+    public GerenciadorInimigo(int fase) {
         inimigos = new Array<>();
         preencherArrayInimigos();
+        this.fase = fase;
     }
 
     public void preencherArrayInimigos(){
@@ -19,40 +21,40 @@ public class GerenciadorInimigo {
 
         //plataforma 1 - 4
         for(int i=0; i<4; i++){
-            inimigos.add(new Inimigo(1700 + i*200, plataformaMadeira, 0, 0));
+            inimigos.add(new Soldado(1700 + i*200, plataformaMadeira, fase));
         }
         //plataformas 2
-        inimigos.add(new Inimigo(3150, plataformasBaixas, 0, 0));
+        inimigos.add(new Soldado(3150, plataformasBaixas, fase));
         for(int i=0; i<3; i++){
-            inimigos.add(new Inimigo(3400 + i*200, plataformasAltas, 0, 0));
+            inimigos.add(new Soldado(3400 + i*200, plataformasAltas, fase));
         }
 
         //chão abixo
         for(int i=0; i<2; i++){
-            inimigos.add(new Inimigo(3500 + i*100, chao, 0, 0));
+            inimigos.add(new Soldado(3500 + i*100, chao, fase));
         }
         
 
         //plataformas 3
-        inimigos.add(new Inimigo(4040, plataformasBaixas, 0, 0));
+        inimigos.add(new Soldado(4040, plataformasBaixas, fase));
         for(int i=0; i<5; i++){
-            inimigos.add(new Inimigo(4300 + i*270, plataformasAltas, 0, 0));
+            inimigos.add(new Soldado(4300 + i*270, plataformasAltas, fase));
         }
-        inimigos.add(new Inimigo(5550, plataformasBaixas, 0, 0));
+        inimigos.add(new Soldado(5550, plataformasBaixas, fase));
         //chão abaixo
         for(int i=0; i<4; i++){
-            inimigos.add(new Inimigo(4400 + i*250, chao, 0, 0));
+            inimigos.add(new Soldado(4400 + i*250, chao, fase));
         }
         
         
         //ultimos chão
         for(int i=0; i<2; i++){
-            inimigos.add(new Inimigo(6000 + i*100, chao, 0, 0));
+            inimigos.add(new Soldado(6000 + i*100, chao, fase));
         }
     }
 
     public void desenha(SpriteBatch batch){
-        for (Inimigo inimigo : inimigos) {
+        for (Soldado inimigo : inimigos) {
             inimigo.desenha(batch);
         }
     }
@@ -69,13 +71,13 @@ public class GerenciadorInimigo {
         
     }
 
-    public Array<Inimigo> getArrayInimigos() {
+    public Array<Soldado> getArrayInimigos() {
         return inimigos;
     }
 
     public int quantInimigosVivos(){
         int quant =0;
-        for (Inimigo inimigo : inimigos) {
+        for (Soldado inimigo : inimigos) {
             if(inimigo.getestaVivo()){
                 quant++;
             }

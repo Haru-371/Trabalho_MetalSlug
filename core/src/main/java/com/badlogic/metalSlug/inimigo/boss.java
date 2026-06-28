@@ -4,47 +4,43 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.metalSlug.inimigo.texturas.TexturaBoss;
+import com.badlogic.metalSlug.inimigo.texturas.TexturaExplosao;
 import com.badlogic.metalSlug.jogador.Player;
 
-public class boss extends Rectangle {
-    private int vida;
+public class boss extends Inimigo{
+    
     private TexturaBoss texturas;
-    private TextureRegion texturaCorpo;
     private TextureRegion texturaHelice;
-    private boolean estaVivo;
-
     private TexturaExplosao esplosao;
+    
     private float tempoAcao = 0;
     private boolean morreu = false;
     private boolean removido = false;
 
     private GerenciaTiro tiros;
 
-    public boss(int x, int y, int w, int h) {
-        vida = 30;
+    public boss(int x, int y, int fase) {
+        super(fase == 1 ? 20 : 30);
+
         texturas = new TexturaBoss();
         esplosao = new TexturaExplosao();
         texturaCorpo = texturas.getAnimacaoHelicoptero().getKeyFrame(0, estaVivo);
         texturaHelice = texturas.getAnimacaoHelices().getKeyFrame(0, estaVivo);
-        setX(x);
-        setY(y);
-        setWidth(texturaCorpo.getRegionWidth() * 1.5f);
-        setHeight(texturaCorpo.getRegionHeight() * 1.5f);
-        estaVivo = true;
-        tiros = new GerenciaTiro(this);
+        hitbox = new Rectangle(x, y, texturaCorpo.getRegionWidth() * 1.5f, texturaCorpo.getRegionHeight() * 1.5f);
+        tiros = new GerenciaTiro(hitbox, fase);
     }
 
     
-
+    @Override
     public void desenha(SpriteBatch batch) {
         if (removido) {
             return;
         }
 
-        batch.draw(texturaCorpo, x, y, texturaCorpo.getRegionWidth() * 1.5f, texturaCorpo.getRegionHeight() * 1.5f);
-
+        batch.draw(texturaCorpo, hitbox.x, hitbox.y, texturaCorpo.getRegionWidth() * 1.5f, texturaCorpo.getRegionHeight() * 1.5f);
         if (estaVivo) {
-            batch.draw(texturaHelice, x, y + texturaCorpo.getRegionHeight() * 1.5f - 20,
+            batch.draw(texturaHelice, hitbox.x, hitbox.y + texturaCorpo.getRegionHeight() * 1.5f - 20,
                     texturaHelice.getRegionWidth() * 1.5f, texturaHelice.getRegionHeight() * 1.5f);
         }
 
@@ -52,7 +48,8 @@ public class boss extends Rectangle {
         
     }
 
-    public void atualiza(SpriteBatch batch, Player player) {
+    @Override
+    public void atualiza(Player player) {
         if (!estaVivo) {
             if (!morreu) {
                 tempoAcao = 0;
@@ -63,12 +60,12 @@ public class boss extends Rectangle {
                 removido = true;
             }
         } else {
-            if (y <= 500) {
-                if (x + getWidth() / 2 < player.x) {
-                    x++;
+            if (hitbox.y <= 500) {
+                if (hitbox.x + hitbox.getWidth() / 2 < player.x) {
+                    hitbox.x++;
                 }
-                if (x + getWidth() / 2 > player.x) {
-                    x--;
+                if (hitbox.x + hitbox.getWidth() / 2 > player.x) {
+                    hitbox.x--;
                 }
             }
 
@@ -82,11 +79,9 @@ public class boss extends Rectangle {
         tiros.atualiza(this);
     }
 
+    @Override
     public void dispose() {
         texturas.fechaTextura();
-
-        dispose();
-
     }
 
     public void recebeDano() {
@@ -102,17 +97,12 @@ public class boss extends Rectangle {
     }
 
     public void aparecer() {
-        if (y > 500) {
-            y -= 1;
+        if (hitbox.y > 500) {
+            hitbox.y -= 1;
         }
     }
 
 
 
-    public boolean getEstaVivo() {
-        return estaVivo;
-    }
-
     
-
 }

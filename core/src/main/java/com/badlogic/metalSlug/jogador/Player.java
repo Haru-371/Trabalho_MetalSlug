@@ -27,7 +27,6 @@ public class Player extends Rectangle {
     private float velocidadeY = 0f;
     private static final float GRAVIDADE = -800f;
     private static final float FORCA_PULO = 550f;
-    private static final float CHAO_Y = 20f;
 
     private boolean noChao = true;
     private boolean agachado = false;

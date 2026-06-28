@@ -9,7 +9,7 @@ public class Menu extends TelaBase {
     }
     @Override
     public void funcaoBotao() {
-        ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Jogo());
+        ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Jogo1(1));
     }
     
 } 

@@ -18,7 +18,6 @@ public class Tanque extends Rectangle {
     private float velocidadeY = 0f;
     private static final float GRAVIDADE = -800f;
     private static final float CHAO_Y = 20f;
-    private boolean noChao = true;
 
     // ── Movimento ────────────────────────────────────────────────────
     private static final float VEL_TANQUE = 120f;
@@ -70,13 +69,11 @@ public class Tanque extends Rectangle {
         if (y <= CHAO_Y) { // fallback caso não haja barreira
             y = CHAO_Y;
             velocidadeY = 0f;
-            noChao = true;
         }
     }
 
     public void checarColisoes(Array<Rectangle> barreiras) {
         if (velocidadeY <= 0) {
-            noChao = false;
         }
         for (Rectangle barreira : barreiras) {
             if (this.overlaps(barreira)) {
@@ -84,7 +81,6 @@ public class Tanque extends Rectangle {
                         && (y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
                     y = barreira.y + barreira.height;
                     velocidadeY = 0f;
-                    noChao = true;
                     break;
                 }
             }
