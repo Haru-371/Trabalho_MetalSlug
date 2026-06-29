@@ -2,8 +2,8 @@ package com.badlogic.metalSlug.jogador;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -12,12 +12,11 @@ public class Player {
     private int pontos;
 
     // ── Texturas ──────────────────────────────────────────────────
-    private final Texture texAndando;         // frente1.png
-    private final Texture texAtirandoFrente;  // atirando1.png
-    private final Texture texAtirandoCima;    // atirando2.png
-    private final Texture texAgachado;        // agachado.png
-    private Texture texAtual;
+    private final AnimacaoMarco animacao;
+    private float stateTime;
     private Rectangle hitbox;
+
+    private String estadoAnterior = "";
     // ── Flash de tiro ────────────────────────────────────────────
     private boolean atirando = false;
     private float tempoAtirando = 0f;
@@ -33,7 +32,7 @@ public class Player {
     private boolean mirandoCima = false;
     private boolean movendo = false;
 
-    private static final int ALTURA_NORMAL   = 64;
+    private static final int ALTURA_NORMAL = 64;
     private static final int ALTURA_AGACHADO = 40;
 
     // ── Direção ──────────────────────────────────────────────────
@@ -49,19 +48,19 @@ public class Player {
     // ── Construtor ───────────────────────────────────────────────
     public Player(int x, int y, int w, int h) {
         hitbox = new Rectangle(x, y, w, h);
-        vidas  = 5;
+        vidas = 5;
         pontos = 0;
-
-        texAndando        = new Texture("frente1.png");
-        texAtirandoFrente = new Texture("atirando1.png");
-        texAtirandoCima   = new Texture("atirando2.png");
-        texAgachado       = new Texture("agachado.png");
-        texAtual          = texAndando;
+        animacao = new AnimacaoMarco();
+        stateTime = 0;
     }
 
     // ── Update principal ─────────────────────────────────────────
     public void movimentacaoPlayer() {
-        if (dentroDoTanque) return;
+
+        stateTime += Gdx.graphics.getDeltaTime();
+
+        if (dentroDoTanque)
+            return;
 
         float delta = Gdx.graphics.getDeltaTime();
         trataMovimentoHorizontal(delta);
@@ -69,7 +68,7 @@ public class Player {
         trataPulo();
         aplicaGravidade(delta);
         trataDisparo(delta);
-        atualizaTextura(delta);   // sempre por último
+        atualizaTextura(delta); // sempre por último
     }
 
     private void trataMovimentoHorizontal(float delta) {
@@ -124,11 +123,12 @@ public class Player {
         // Conta down do flash
         if (atirando) {
             tempoAtirando -= delta;
-            if (tempoAtirando <= 0) atirando = false;
+            if (tempoAtirando <= 0)
+                atirando = false;
         }
 
         if (Gdx.input.isKeyJustPressed(Keys.L)) {
-            atirando      = true;
+            atirando = true;
             tempoAtirando = DURACAO_FLASH;
 
             float velX, velY, tiroX, tiroY;
@@ -136,18 +136,18 @@ public class Player {
             if (diagonal) {
                 // 45 graus
                 float d = VELOCIDADE_TIRO * 0.707f;
-                velX  = olhandoDireita ? d : -d;
-                velY  = d;
+                velX = olhandoDireita ? d : -d;
+                velY = d;
                 tiroX = olhandoDireita ? hitbox.x + hitbox.getWidth() : hitbox.x - 16;
                 tiroY = hitbox.y + hitbox.getHeight() * 0.75f;
             } else if (mirandoCima) {
-                velX  = 0f;
-                velY  = VELOCIDADE_TIRO;
+                velX = 0f;
+                velY = VELOCIDADE_TIRO;
                 tiroX = hitbox.x + hitbox.getWidth() / 2f - 8;
                 tiroY = hitbox.y + hitbox.getHeight();
             } else {
-                velX  = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
-                velY  = 0f;
+                velX = olhandoDireita ? VELOCIDADE_TIRO : -VELOCIDADE_TIRO;
+                velY = 0f;
                 tiroX = olhandoDireita ? hitbox.x + hitbox.getWidth() : hitbox.x - 16;
                 tiroY = hitbox.y + hitbox.getHeight() / 2f;
             }
@@ -166,28 +166,75 @@ public class Player {
     }
 
     // ── Lógica de qual textura mostrar ───────────────────────────
+
     private void atualizaTextura(float delta) {
-        if (agachado) {
-            texAtual = texAgachado;
+        String estadoAtual;
+
+        // Identifica o estado atual
+        if (atirando) {
+            estadoAtual = "ATIRANDO";
         } else if (atirando && mirandoCima) {
-            texAtual = texAtirandoCima;
-        } else if (atirando) {
-            texAtual = texAtirandoFrente;
+            estadoAtual = "ATIRANDO_CIMA";
+        } else if (!noChao) {
+            estadoAtual = "PULANDO";
+        } else if (movendo) {
+            estadoAtual = "ANDANDO";
         } else {
-            texAtual = texAndando; // parado ou andando
+            estadoAtual = "PARADO";
+        }
+
+        // SE O ESTADO MUDOU, RESETA O TEMPO DA ANIMAÇÃO!
+        if (!estadoAtual.equals(estadoAnterior)) {
+            animacao.resetTempo();
+            estadoAnterior = estadoAtual;
+        }
+
+        // Aplica a animação baseada no estado verificado
+        switch (estadoAtual) {
+            case "PULANDO":
+                animacao.pular();
+                break;
+            case "ATIRANDO_CIMA":
+                animacao.atirarCima();
+                break;
+            case "ATIRANDO":
+                animacao.atirar();
+                break;
+            case "ANDANDO":
+                animacao.andar();
+                break;
+            default:
+                animacao.parado();
+                break;
         }
     }
 
     // ── Desenho ──────────────────────────────────────────────────
-    public void desenhaGato(SpriteBatch batch) {
-        if (dentroDoTanque) return;
+    public void desenhaPlayer(SpriteBatch batch) {
+
+        if (dentroDoTanque)
+            return;
+
+        TextureRegion pernas = animacao.getPernas();
+        TextureRegion tronco = animacao.getTronco();
 
         if (olhandoDireita) {
-            batch.draw(texAtual, hitbox.x, hitbox.y, hitbox.getWidth(), hitbox.getHeight());
+            // Se estiver olhando para a direita, garante que NENHUM dos dois está espelhado
+            if (pernas.isFlipX())
+                pernas.flip(true, false);
+            if (tronco.isFlipX())
+                tronco.flip(true, false);
+
         } else {
-            // Espelha horizontalmente
-            batch.draw(texAtual, hitbox.x + hitbox.getWidth(), hitbox.y, -hitbox.getWidth(), hitbox.getHeight());
+            // Se estiver olhando para a esquerda, garante que AMBOS estão espelhados
+            if (!pernas.isFlipX())
+                pernas.flip(true, false);
+            if (!tronco.isFlipX())
+                tronco.flip(true, false);
         }
+
+        batch.draw(pernas, hitbox.x, hitbox.y - 20, hitbox.width, hitbox.height);
+        batch.draw(tronco, hitbox.x + 5, hitbox.y + 20, hitbox.width, hitbox.height);
     }
 
     public void desenhaTiros(SpriteBatch batch) {
@@ -215,17 +262,21 @@ public class Player {
 
     // ── Utilitários ──────────────────────────────────────────────
     public void limite() {
-        if (hitbox.x < 0) hitbox.x = 0;
+        if (hitbox.x < 0)
+            hitbox.x = 0;
         float escala = 1950 * 3.57f;
-        if (hitbox.x > escala) hitbox.x = escala;
+        if (hitbox.x > escala)
+            hitbox.x = escala;
     }
 
     public void checarColisoes(Array<Rectangle> barreiras) {
-        if (velocidadeY <= 0) noChao = false;
+        if (velocidadeY <= 0)
+            noChao = false;
 
         for (Rectangle barreira : barreiras) {
             if (hitbox.overlaps(barreira)) {
-                if (velocidadeY <= 0 && (hitbox.y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
+                if (velocidadeY <= 0
+                        && (hitbox.y + velocidadeY * Gdx.graphics.getDeltaTime() <= barreira.y + barreira.height)) {
                     hitbox.y = barreira.y + barreira.height;
                     velocidadeY = 0f;
                     noChao = true;
@@ -233,29 +284,50 @@ public class Player {
                 }
             }
         }
-        
+
     }
 
-    public void fechaimagem() {
-        texAndando.dispose();
-        texAtirandoFrente.dispose();
-        texAtirandoCima.dispose();
-        texAgachado.dispose();
-        for (Tiro t : tiros) t.dispose();
+    public void fechaImagem() {
+        animacao.dispose();
+        for (Tiro t : tiros)
+            t.dispose();
     }
 
-    public boolean isDentroDoTanque() { return dentroDoTanque; }
-    public Array<Tiro> getTiros()     { return tiros; }
-    public boolean isNoChao()         { return noChao; }
-    public boolean isAgachado()       { return agachado; }
-    public boolean isOlhandoDireita() { return olhandoDireita; }
-    public int getVidas()             { return vidas; }
-    public int getPontos()            { return pontos; }
+    public boolean isDentroDoTanque() {
+        return dentroDoTanque;
+    }
 
+    public Array<Tiro> getTiros() {
+        return tiros;
+    }
 
+    public boolean isNoChao() {
+        return noChao;
+    }
 
-    public void setVidas(int vidas)   { this.vidas = vidas; }
-    public void setPontos(int pontos) { this.pontos = pontos; }
+    public boolean isAgachado() {
+        return agachado;
+    }
+
+    public boolean isOlhandoDireita() {
+        return olhandoDireita;
+    }
+
+    public int getVidas() {
+        return vidas;
+    }
+
+    public int getPontos() {
+        return pontos;
+    }
+
+    public void setVidas(int vidas) {
+        this.vidas = vidas;
+    }
+
+    public void setPontos(int pontos) {
+        this.pontos = pontos;
+    }
 
     public Rectangle getHitbox() {
         return hitbox;

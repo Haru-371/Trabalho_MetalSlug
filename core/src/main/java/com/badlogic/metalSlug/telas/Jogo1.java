@@ -131,7 +131,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     public void dispose() {
         map.dispose();
         renderer.dispose();
-        gato.fechaimagem();
+        gato.fechaImagem();
         batch.dispose();
         fonte.dispose();
     }
@@ -166,7 +166,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         batch.begin();
 
         tanque.desenhar(batch); // tanque (e seus tiros) sempre visível
-        gato.desenhaGato(batch); // gato some quando está dentro do tanque
+        gato.desenhaPlayer(batch); // gato some quando está dentro do tanque
         gato.desenhaTiros(batch);
 
         gerenciadorInimigo.desenha(batch);
