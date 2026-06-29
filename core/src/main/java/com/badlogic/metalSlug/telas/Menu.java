@@ -4,12 +4,18 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.metalSlug.MetalSlugGame;
 
 public class Menu extends TelaBase {
     private BitmapFont fonte;
+    private Music musica;
     public Menu(){
         super("MetalSlugMenu.jpg", "BotaoStart.png");
+        musica = Gdx.audio.newMusic(Gdx.files.internal("SoundTrack.mp3"));
+        musica.setLooping(true);
+        musica.setVolume(0.5f);
+        musica.play();
         fonte = new BitmapFont();
         fonte.getData().setScale(1.5f);
         fonte.setColor(Color.YELLOW);
