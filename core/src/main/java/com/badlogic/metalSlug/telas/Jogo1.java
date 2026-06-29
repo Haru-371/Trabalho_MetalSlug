@@ -102,7 +102,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
 
         if (!heli.getestaVivo()) {
             if(fase==1){
-                ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Vitoria());
+                ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Vitoria(fonte,gato));
             }else{
                 ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new VitoriaFinal());
             }
