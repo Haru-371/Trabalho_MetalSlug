@@ -10,11 +10,9 @@ public class TexturaBoss {
    public Texture bossImagem;
 
    private Array<TextureRegion> helices;
-   private Array<TextureRegion> bombas;
    private Array<TextureRegion> helicoptero;
 
    private Animation<TextureRegion> animacaoHelices;
-   private Animation<TextureRegion> animacaoBombas;
    private Animation<TextureRegion> animacaoHelicoptero;
 
    public TexturaBoss() {
@@ -22,15 +20,12 @@ public class TexturaBoss {
       bossImagem = new Texture("helicopter.png");
 
       helices = new Array<>();
-      bombas = new Array<>();
       helicoptero = new Array<>();
 
       adicionaTexturaHelicoptero();
-      adicionaTexturaBombas();
       adicionaTexturaHelices();
 
       animacaoHelicoptero =new Animation<TextureRegion>(0.15f, helicoptero);
-      animacaoBombas = new Animation<>(0.08f, bombas);
       animacaoHelices = new Animation<>(0.03f, helices);
    }
 
@@ -39,9 +34,6 @@ public class TexturaBoss {
    }
    public Animation<TextureRegion> getAnimacaoHelices() {
       return animacaoHelices;
-   }
-   public Animation<TextureRegion> getAnimacaoBombas() {
-      return animacaoBombas;
    }
 
    public void adicionaTexturaHelicoptero(){
@@ -53,11 +45,6 @@ public class TexturaBoss {
     helicoptero.add(new TextureRegion(bossImagem, 93, 62, 89, 64));
     helicoptero.add(new TextureRegion(bossImagem, 2, 60, 89, 66));
    }
-   public void adicionaTexturaBombas(){
-    bombas.add(new TextureRegion(bossImagem, 148, 35, 14, 25));
-    bombas.add(new TextureRegion(bossImagem, 100, 35, 14, 25));
-    bombas.add(new TextureRegion(bossImagem, 519, 33, 14, 25));
-}
 
    public void adicionaTexturaHelices(){
     helices.add(new TextureRegion(bossImagem, 2, 41, 80, 17));

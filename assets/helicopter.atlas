@@ -39,27 +39,6 @@ blades-1-5
   orig: 78, 16
   offset: 0, 0
   index: -1
-bomb-1
-  rotate: false
-  xy: 148, 35
-  size: 14, 25
-  orig: 14, 25
-  offset: 0, 0
-  index: -1
-bomb-2
-  rotate: false
-  xy: 100, 35
-  size: 14, 25
-  orig: 14, 25
-  offset: 0, 0
-  index: -1
-bomb-3
-  rotate: false
-  xy: 519, 33
-  size: 14, 25
-  orig: 14, 25
-  offset: 0, 0
-  index: -1
 flying-1
   rotate: false
   xy: 184, 2

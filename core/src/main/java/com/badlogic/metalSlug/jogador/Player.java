@@ -6,15 +6,14 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.metalSlug.GameObject;
 
-public class Player {
+public class Player extends GameObject{
     private int vidas;
     private int pontos;
 
     // ── Texturas ──────────────────────────────────────────────────
     private final AnimacaoMarco animacao;
-    private float stateTime;
-    private Rectangle hitbox;
 
     private String estadoAnterior = "";
     // ── Flash de tiro ────────────────────────────────────────────
@@ -39,7 +38,7 @@ public class Player {
     private boolean olhandoDireita = true;
 
     // ── Tiros ────────────────────────────────────────────────────
-    private final Array<Tiro> tiros = new Array<>();
+    private final Array<TiroPlayer> tiros = new Array<>();
     private static final float VELOCIDADE_TIRO = 500f;
 
     // ── Tanque ───────────────────────────────────────────────────
@@ -51,28 +50,25 @@ public class Player {
         vidas = 5;
         pontos = 0;
         animacao = new AnimacaoMarco();
-        stateTime = 0;
     }
 
     // ── Update principal ─────────────────────────────────────────
-    public void movimentacaoPlayer() {
-
-        stateTime += Gdx.graphics.getDeltaTime();
+    public void atualiza(float delta, Player player) {
 
         if (dentroDoTanque)
             return;
 
-        float delta = Gdx.graphics.getDeltaTime();
-        trataMovimentoHorizontal(delta);
+        float deltalocal = Gdx.graphics.getDeltaTime();
+        trataMovimentoHorizontal(deltalocal);
         trataAgachar();
         trataPulo();
-        aplicaGravidade(delta);
-        trataDisparo(delta);
-        atualizaTextura(delta); // sempre por último
+        aplicaGravidade(deltalocal);
+        trataDisparo(deltalocal);
+        atualizaTextura(deltalocal); // sempre por último
     }
 
     private void trataMovimentoHorizontal(float delta) {
-        float vel = agachado ? 80f : 200f;
+        float vel = agachado ? 80f : 1000f;
         movendo = false;
 
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {
@@ -151,11 +147,11 @@ public class Player {
                 tiroX = olhandoDireita ? hitbox.x + hitbox.getWidth() : hitbox.x - 16;
                 tiroY = hitbox.y + hitbox.getHeight() / 2f;
             }
-            tiros.add(new Tiro(tiroX, tiroY, velX, velY));
+            tiros.add(new TiroPlayer(tiroX, tiroY, velX, velY));
         }
 
         for (int i = tiros.size - 1; i >= 0; i--) {
-            tiros.get(i).atualizar(delta);
+            tiros.get(i).atualiza(delta, this);
             float tx = tiros.get(i).getHitbox().x;
             float ty = tiros.get(i).getHitbox().y;
             if (tx > 8000 || tx < -200 || ty > 2000 || ty < -100) {
@@ -210,7 +206,7 @@ public class Player {
     }
 
     // ── Desenho ──────────────────────────────────────────────────
-    public void desenhaPlayer(SpriteBatch batch) {
+    public void desenha(SpriteBatch batch) {
 
         if (dentroDoTanque)
             return;
@@ -234,11 +230,13 @@ public class Player {
         }
 
         batch.draw(pernas, hitbox.x, hitbox.y - 20, hitbox.width, hitbox.height);
-        batch.draw(tronco, hitbox.x + 5, hitbox.y + 20, hitbox.width, hitbox.height);
+        batch.draw(tronco, hitbox.x, hitbox.y + 20, hitbox.width, hitbox.height);
+
+        desenhaTiros(batch);
     }
 
     public void desenhaTiros(SpriteBatch batch) {
-        for (Tiro t : tiros) {
+        for (TiroPlayer t : tiros) {
             t.desenha(batch);
         }
     }
@@ -287,9 +285,9 @@ public class Player {
 
     }
 
-    public void fechaImagem() {
+    public void dispose() {
         animacao.dispose();
-        for (Tiro t : tiros)
+        for (TiroPlayer t : tiros)
             t.dispose();
     }
 
@@ -297,7 +295,7 @@ public class Player {
         return dentroDoTanque;
     }
 
-    public Array<Tiro> getTiros() {
+    public Array<TiroPlayer> getTiros() {
         return tiros;
     }
 
@@ -329,7 +327,5 @@ public class Player {
         this.pontos = pontos;
     }
 
-    public Rectangle getHitbox() {
-        return hitbox;
-    }
+
 }

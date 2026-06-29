@@ -1,46 +1,32 @@
 package com.badlogic.metalSlug.inimigo;
 
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.metalSlug.inimigo.texturas.TexturaBoss;
+import com.badlogic.metalSlug.Tiro;
+import com.badlogic.metalSlug.jogador.Player;
 
-public class TiroBoss{
+public class TiroBoss extends Tiro{
     public float velocidadeY =200f;
-     private TexturaBoss texturas;
-    private TextureRegion texturaBalas;
-    private Rectangle hitbox;
 
     public TiroBoss(float x, float y) {
-        texturas = new TexturaBoss();
-        texturaBalas = texturas.getAnimacaoBombas().getKeyFrame(0, true);
-
-        hitbox= new Rectangle(x, y, 60, 80);
+        textura = new Texture("assets/bomb.png");
+        hitbox= new Rectangle(x, y, textura.getWidth(), textura.getHeight());
         
     }
 
-    public void desenha( SpriteBatch batch){
-        batch.draw(texturaBalas, hitbox.x, hitbox.y, texturaBalas.getRegionWidth()*1.5f, texturaBalas.getRegionHeight()*1.5f);
-    }
-
-    public void atualizar(float delta) {
+    @Override
+    public void atualiza(float delta, Player player) {
         hitbox.y += velocidadeY * delta;    
-    }
-
-    public void dispose() {
-        texturas.fechaTextura();
     }
 
     public boolean saiuDaTela() {
         return hitbox.y + 60 < 0;
     }
 
-    public void moveY(float deltaTime) {        
-        atualizar(deltaTime);
+    public void moveY(float deltaTime, Player player) {        
+        atualiza(deltaTime, player);
     }
 
-    public Rectangle getHitbox() {
-        return hitbox;
-    }
+
 }

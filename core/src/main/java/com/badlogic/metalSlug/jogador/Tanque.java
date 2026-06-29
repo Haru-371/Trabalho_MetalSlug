@@ -7,13 +7,13 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.metalSlug.GameObject;
 
-public class Tanque {
+public class Tanque extends GameObject{
 
     // ── Textura ───────────────────
     private final Texture texturaFrente;
     private final Texture texturaAtras;
-    private Rectangle hitbox;
 
     // ── Física ───────────────────────────────────────────────────────
     private float velocidadeY = 0f;
@@ -41,14 +41,14 @@ public class Tanque {
     }
 
     // ── Update (chamado só quando ocupado) ───────────────────────────
-    public void atualizar(float delta) {
+    public void atualiza(float delta, Player player) {
         if (!ocupado)
             return;
 
         trataMovimento(delta);
         aplicaGravidade(delta);
         trataTiro(delta);
-        atualizaTiros(delta);
+        atualizaTiros(delta, player);
     }
 
     private void trataMovimento(float delta) {
@@ -99,9 +99,9 @@ public class Tanque {
         }
     }
 
-    private void atualizaTiros(float delta) {
+    private void atualizaTiros(float delta, Player player) {
         for (int i = tiros.size - 1; i >= 0; i--) {
-            tiros.get(i).atualizar(delta);
+            tiros.get(i).atualiza(delta, player);
             float tx = tiros.get(i).getHitbox().x;
             if (tx > 8000 || tx < -200) {
                 tiros.get(i).dispose();
@@ -111,12 +111,12 @@ public class Tanque {
     }
 
     // ── Desenho ──────────────────────────────────────────────────────
-    public void desenhar(SpriteBatch batch) {
+    public void desenha(SpriteBatch batch) {
         Texture texAtual = olhandoDireita ? texturaFrente : texturaAtras;
         batch.draw(texAtual, hitbox.x, hitbox.y, hitbox.width, hitbox.height);
 
         for (TiroCanhao t : tiros) {
-            batch.draw(t.textura, t.getHitbox().x, t.getHitbox().y, t.getHitbox().width, t.getHitbox().height);
+            t.desenha(batch);
         }
     }
 
@@ -159,7 +159,5 @@ public class Tanque {
             t.dispose();
     }
 
-    public Rectangle getHitbox() {
-        return hitbox;
-    }
+
 }

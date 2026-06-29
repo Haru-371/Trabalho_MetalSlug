@@ -25,10 +25,6 @@ public class TexturaMarco {
 
         atlas = new TextureAtlas(Gdx.files.internal("player.atlas"));
 
-        System.out.println(atlas.findRegions("idle").size);
-        System.out.println(atlas.findRegions("running-legs").size);
-        System.out.println(atlas.findRegions("shooting-torso").size);
-
         idleLegs = atlas.findRegion("idle-legs");
 
         atlas = new TextureAtlas(Gdx.files.internal("player.atlas"));

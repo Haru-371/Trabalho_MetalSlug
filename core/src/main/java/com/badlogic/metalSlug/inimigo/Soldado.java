@@ -10,7 +10,6 @@ public class Soldado extends Inimigo{
     private TexturaInimigo texturaespecifica;
 
     private boolean assustou = false;
-    private float tempoAcao = 0;
     private boolean morrendo = false;
     private float xInicial;
     private float velocidade;
@@ -44,7 +43,7 @@ public class Soldado extends Inimigo{
     }
 
     @Override
-    public void atualiza(Player player){
+    public void atualiza(float delta, Player player){
         float distancia = Math.abs(player.getHitbox().x - hitbox.x);
         float distanciay = Math.abs(player.getHitbox().y - hitbox.y);
         if (morrendo) {
@@ -77,6 +76,7 @@ public class Soldado extends Inimigo{
         texturaespecifica.fechaTextura();
     }
 
+    @Override
     public void recebeDano() {
         if (morrendo){
             return;
@@ -92,7 +92,7 @@ public class Soldado extends Inimigo{
     }
 
     // animações do inimigo
-    public void andar(int direcao) {
+    private void andar(int direcao) {
        tempoAcao += Gdx.graphics.getDeltaTime();
         texturaCorpo = texturaespecifica.getAnimacaoAndando().getKeyFrame(tempoAcao, true);
 
@@ -109,7 +109,7 @@ public class Soldado extends Inimigo{
             parado();
         }
     }
-    public void atacar(Player player) {
+    private void atacar(Player player) {
     tempoAcao += Gdx.graphics.getDeltaTime();
     texturaCorpo = texturaespecifica.getAnimacaoAtaque().getKeyFrame(tempoAcao, false);
 
@@ -123,15 +123,15 @@ public class Soldado extends Inimigo{
         causouDano = false;
     }
 }
-    public void parado() {
+    private void parado() {
         tempoAcao += Gdx.graphics.getDeltaTime();
         texturaCorpo = texturaespecifica.getAnimacaoParado().getKeyFrame(tempoAcao, true);
     }
-    public void assustar() {
+    private void assustar() {
         tempoAcao += Gdx.graphics.getDeltaTime();
         texturaCorpo = texturaespecifica.getAnimacaoAsustados().getKeyFrame(tempoAcao, false);
     }
-    public void morrer() {
+    private void morrer() {
         tempoAcao += Gdx.graphics.getDeltaTime();
         texturaCorpo = texturaespecifica.getAnimacaoMorte().getKeyFrame(tempoAcao, false);
 

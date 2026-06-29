@@ -1,23 +1,24 @@
 package com.badlogic.metalSlug;
 
-public class GameObject implements idraw{
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.metalSlug.jogador.Player;
 
-    @Override
-    public void desenha() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'desenha'");
+public abstract class GameObject implements idraw {
+
+    protected Rectangle hitbox;
+
+    public Rectangle getHitbox() {
+        return hitbox;
     }
 
     @Override
-    public void atualiza() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'atualiza'");
-    }
+    public abstract void desenha(SpriteBatch batch);
 
     @Override
-    public void dispose() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'dispose'");
-    }
-    
+    public abstract void atualiza(float delta, Player player);
+
+    @Override
+    public  abstract void dispose();
+
 }

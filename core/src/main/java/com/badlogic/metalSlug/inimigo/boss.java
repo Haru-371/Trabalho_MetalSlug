@@ -9,12 +9,10 @@ import com.badlogic.metalSlug.inimigo.texturas.TexturaExplosao;
 import com.badlogic.metalSlug.jogador.Player;
 
 public class Boss extends Inimigo{
-    
     private TexturaBoss texturas;
-    private TextureRegion texturaHelice;
     private TexturaExplosao esplosao;
-    
-    private float tempoAcao = 0;
+    private TextureRegion texturaHelice;
+
     private boolean morreu = false;
     private boolean removido = false;
 
@@ -31,7 +29,6 @@ public class Boss extends Inimigo{
         tiros = new GerenciaTiro(hitbox, fase);
     }
 
-    
     @Override
     public void desenha(SpriteBatch batch) {
         if (removido) {
@@ -49,7 +46,7 @@ public class Boss extends Inimigo{
     }
 
     @Override
-    public void atualiza(Player player) {
+    public void atualiza(float delta, Player player) {
         if (!estaVivo) {
             if (!morreu) {
                 tempoAcao = 0;
@@ -77,6 +74,7 @@ public class Boss extends Inimigo{
         tempoAcao += Gdx.graphics.getDeltaTime();
 
         tiros.atualiza(this);
+        soltarBomba(player);
     }
 
     @Override
@@ -84,25 +82,14 @@ public class Boss extends Inimigo{
         texturas.fechaTextura();
     }
 
-    public void recebeDano() {
-        if (vida > 0) {
-            vida--;
-        } else {
-            estaVivo = false;
-        }
-    }
 
     public void soltarBomba(Player player) {
         tiros.soltarBomba(player, this);
     }
-
     public void aparecer() {
         if (hitbox.y > 500) {
             hitbox.y -= 1;
         }
     }
 
-
-
-    
 }

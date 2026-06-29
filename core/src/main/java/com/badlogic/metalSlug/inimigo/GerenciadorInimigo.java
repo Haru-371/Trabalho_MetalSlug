@@ -8,9 +8,10 @@ public class GerenciadorInimigo {
     private int fase;
 
     public GerenciadorInimigo(int fase) {
+        this.fase = fase;
         inimigos = new Array<>();
         preencherArrayInimigos();
-        this.fase = fase;
+        
     }
 
     public void preencherArrayInimigos(){

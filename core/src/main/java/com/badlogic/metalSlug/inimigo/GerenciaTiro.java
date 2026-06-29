@@ -67,7 +67,7 @@ public class GerenciaTiro{
             for (Iterator<TiroBoss> iter = tiros.iterator(); iter.hasNext();) {
                 TiroBoss tiro = iter.next();
 
-                tiro.moveY(-1 * Gdx.graphics.getDeltaTime());
+                tiro.moveY(-1 * Gdx.graphics.getDeltaTime(), player);
 
                 // O teste para retirar a gota vai para a gota.
                 if (tiro.saiuDaTela() == true) {

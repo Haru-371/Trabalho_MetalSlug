@@ -16,6 +16,7 @@ public class AnimacaoMarco {
     public AnimacaoMarco() {
         textura = new TexturaMarco();
         texturaAtual = textura.getParado().getKeyFrame(0, true);
+        parado();
     }
 
     public TextureRegion getPernas() {

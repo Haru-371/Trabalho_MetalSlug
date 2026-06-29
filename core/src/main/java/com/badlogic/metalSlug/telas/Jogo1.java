@@ -13,12 +13,13 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.metalSlug.GameObject;
 import com.badlogic.metalSlug.MetalSlugGame;
 import com.badlogic.metalSlug.inimigo.GerenciadorInimigo;
 import com.badlogic.metalSlug.inimigo.Soldado;
 import com.badlogic.metalSlug.inimigo.Boss;
 import com.badlogic.metalSlug.jogador.Player;
-import com.badlogic.metalSlug.jogador.Tiro;
+import com.badlogic.metalSlug.jogador.TiroPlayer;
 import com.badlogic.metalSlug.jogador.Tanque;
 import com.badlogic.metalSlug.jogador.TiroCanhao;
 
@@ -34,7 +35,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     private Array<Rectangle> barreiras;
     float escala;
 
-    private Player gato;
+    private Player jogador;
     private Tanque tanque;
 
     private Boss heli;
@@ -42,6 +43,8 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     private GerenciadorInimigo gerenciadorInimigo;
     private Rectangle fronteira;
     private int fase;
+
+    private Array<GameObject> objetos;
 
     public Jogo1(int fase){
         this.fase = fase;
@@ -51,12 +54,10 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     public void show() {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
         cameraHud = new OrthographicCamera();
         cameraHud.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         fonte = new BitmapFont();
         fonte.getData().setScale(2.0f);
-        //fonte.setColor(com.badlogic.gdx.graphics.Color.WHITE);
 
         batch = new SpriteBatch();
         tempo = 0f;
@@ -67,19 +68,26 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         barreiras = new Array<Rectangle>();
         criarBarreirasDoMapa(map, escala);
 
-        gato = new Player(800 / 2 - 64 / 2, 20, 64, 64);
-        tanque = new Tanque(400, 32); // posição inicial do tanque no mapa
+        
 
         gerenciadorInimigo = new GerenciadorInimigo(fase);
-        heli = new Boss(6800, 800, fase);
         fronteira = new Rectangle(6600, 1, 1, 500);
+
+        objetos = new Array<>();
+        jogador = new Player(800 / 2 - 64 / 2, 20, 64, 64);
+        tanque = new Tanque(400, 32); // posição inicial do tanque no mapa
+        heli = new Boss(6800, 800, fase);
+
+        objetos.add(jogador);
+        objetos.add(tanque);
+        objetos.add(heli);
     }
 
     @Override
     public void render(float delta) {
 
-        // Câmera segue o gato (ou o tanque se estiver dentro)
-        float centroX = gato.isDentroDoTanque() ? tanque.getHitbox().x + tanque.getHitbox().width / 2f : gato.getHitbox().x + 32;
+        // Câmera segue o jogadors (ou o tanque se estiver dentro)
+        float centroX = jogador.isDentroDoTanque() ? tanque.getHitbox().x + tanque.getHitbox().width / 2f : jogador.getHitbox().x + 32;
         camera.position.x = centroX;
         if (camera.position.x < Gdx.graphics.getWidth() / 2f)
             camera.position.x = Gdx.graphics.getWidth() / 2f;
@@ -102,14 +110,14 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
 
         if (!heli.getestaVivo()) {
             if(fase==1){
-                ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Vitoria(fonte,gato));
+                ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new Vitoria(fonte,jogador));
             }else{
                 ((MetalSlugGame) Gdx.app.getApplicationListener()).setScreen(new VitoriaFinal());
             }
             
         }
 
-        switch (gato.getVidas()) {
+        switch (jogador.getVidas()) {
             case 5:
             case 4:
                 fonte.setColor(com.badlogic.gdx.graphics.Color.GREEN);
@@ -131,9 +139,10 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     public void dispose() {
         map.dispose();
         renderer.dispose();
-        gato.fechaImagem();
+        jogador.dispose();
         batch.dispose();
         fonte.dispose();
+        
     }
 
     @Override
@@ -146,13 +155,11 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         // TODO Auto-generated method stub
 
     }
-
     @Override
     public void pause() {
         // TODO Auto-generated method stub
 
     }
-
     @Override
     public void resume() {
         // TODO Auto-generated method stub
@@ -164,29 +171,52 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     
     public void desenharObjetos() {
         batch.begin();
-
-        tanque.desenhar(batch); // tanque (e seus tiros) sempre visível
-        gato.desenhaPlayer(batch); // gato some quando está dentro do tanque
-        gato.desenhaTiros(batch);
-
-        gerenciadorInimigo.desenha(batch);
-        heli.desenha(batch);
-
+            for (GameObject obj : objetos) {
+                obj.desenha(batch);
+            }
+            gerenciadorInimigo.desenha(batch);
         batch.end();
 
         batch.setProjectionMatrix(cameraHud.combined);
 
         batch.begin();
-
-        fonte.draw(batch, "pontos: " + gato.getPontos(), 20, Gdx.graphics.getHeight() - 20);
-        fonte.draw(batch, "vidas: " + gato.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
-
+            fonte.draw(batch, "pontos: " + jogador.getPontos(), 20, Gdx.graphics.getHeight() - 20);
+            fonte.draw(batch, "vidas: " + jogador.getVidas(), Gdx.graphics.getWidth() - 150, Gdx.graphics.getHeight() - 20);
         batch.end();
     }
 
+    public void atualizarObjetos(float delta) {
+        // ── Lógica de entrar/sair do tanque (tecla E) ────────────────────
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
+            if (!jogador.isDentroDoTanque() && tanque.playerPerto(jogador.getHitbox())) {
+                jogador.entrarNoTanque(tanque);
+            } else if (jogador.isDentroDoTanque()) {
+                jogador.sairDoTanque(tanque);
+            }
+        }
+
+        // ── Atualiza objetos ──────────────────────────────────────
+        for (GameObject obj : objetos) {
+            obj.atualiza(delta, jogador);
+        }
+
+        for (Soldado inimigo : gerenciadorInimigo.getArrayInimigos()) {
+            inimigo.atualiza(delta, jogador);
+        }
+        gerenciadorInimigo.remove();
+
+        // ── Atualiza aparição boss ──────────────────────────────────────
+        if (apareceInimigo) {
+            heli.aparecer();
+        }
+        if (jogador.getHitbox().overlaps(fronteira)/* &&gerenciadorInimigo.quantInimigosVivos()==0 */) {
+            apareceInimigo = true;
+        }
+    }
+
     public void testaColisoes() {
-        gato.limite();
-        gato.checarColisoes(barreiras);
+        jogador.limite();
+        jogador.checarColisoes(barreiras);
         tanque.checarColisoes(barreiras);
         verificarTirosCanhao();
         verificarTirosPlayer();
@@ -199,7 +229,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
             TiroCanhao t = canhaoList.get(i);
             if (t.getHitbox().overlaps(heli.getHitbox())) {
                 heli.recebeDano();
-                gato.setPontos(gato.getPontos() + 100);
+                jogador.setPontos(jogador.getPontos() + 100);
 
                 t.dispose();
                 canhaoList.removeIndex(i);
@@ -209,7 +239,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
             for (Soldado ini : gerenciadorInimigo.getArrayInimigos()) {
                 if (t.getHitbox().overlaps(ini.getHitbox())) {
                     ini.recebeDano();
-                    gato.setPontos(gato.getPontos() + 100);
+                    jogador.setPontos(jogador.getPontos() + 100);
                     t.dispose();
                     canhaoList.removeIndex(i);
                     continue;
@@ -219,12 +249,12 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
     }
 
     public void verificarTirosPlayer() {
-        Array<Tiro> tirosList = gato.getTiros();
+        Array<TiroPlayer> tirosList = jogador.getTiros();
         for (int i = tirosList.size - 1; i >= 0; i--) {
-            Tiro t = tirosList.get(i);
+            TiroPlayer t = tirosList.get(i);
             if (t.getHitbox().overlaps(heli.getHitbox())) {
                 heli.recebeDano();
-                gato.setPontos(gato.getPontos() + 100);
+                jogador.setPontos(jogador.getPontos() + 100);
                 t.dispose();
                 tirosList.removeIndex(i);
                 continue;
@@ -232,7 +262,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
             for (Soldado ini : gerenciadorInimigo.getArrayInimigos()) {
                 if (t.getHitbox().overlaps(ini.getHitbox())) {
                     ini.recebeDano();
-                    gato.setPontos(gato.getPontos() + 100);
+                    jogador.setPontos(jogador.getPontos() + 100);
                     t.dispose();
                     tirosList.removeIndex(i);
                     continue;
@@ -241,33 +271,7 @@ public class Jogo1 extends ApplicationAdapter implements Screen {
         }
     }
 
-    public void atualizarObjetos(float delta) {
-        // ── Lógica de entrar/sair do tanque (tecla E) ────────────────────
-        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.E)) {
-            if (!gato.isDentroDoTanque() && tanque.playerPerto(gato.getHitbox())) {
-                gato.entrarNoTanque(tanque);
-            } else if (gato.isDentroDoTanque()) {
-                gato.sairDoTanque(tanque);
-            }
-        }
-
-        // ── Atualiza player e tanque ──────────────────────────────────────
-        gato.movimentacaoPlayer();
-        tanque.atualizar(delta);
-        heli.soltarBomba(gato);
-        heli.atualiza(gato);
-        for (Soldado inimigo : gerenciadorInimigo.getArrayInimigos()) {
-            inimigo.atualiza(gato);
-        }
-        gerenciadorInimigo.remove();
-
-        if (apareceInimigo) {
-            heli.aparecer();
-        }
-        if (gato.getHitbox().overlaps(fronteira)/* &&gerenciadorInimigo.quantInimigosVivos()==0 */) {
-            apareceInimigo = true;
-        }
-    }
+    
 
     private void criarBarreirasDaCamada(String camada, float escala) {
         if (map.getLayers().get(camada) == null)
