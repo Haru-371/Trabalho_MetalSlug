@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.inimigos;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Array;

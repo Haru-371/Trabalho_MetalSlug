@@ -13,15 +13,15 @@ import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.metalSlug.GameObject;
 import com.badlogic.metalSlug.MetalSlugGame;
-import com.badlogic.metalSlug.inimigo.GerenciadorInimigo;
-import com.badlogic.metalSlug.inimigo.Soldado;
-import com.badlogic.metalSlug.inimigo.Boss;
-import com.badlogic.metalSlug.jogador.Player;
-import com.badlogic.metalSlug.jogador.TiroPlayer;
-import com.badlogic.metalSlug.jogador.Tanque;
-import com.badlogic.metalSlug.jogador.TiroCanhao;
+import com.badlogic.metalSlug.objetos.GameObject;
+import com.badlogic.metalSlug.objetos.inimigos.Boss;
+import com.badlogic.metalSlug.objetos.inimigos.GerenciadorInimigo;
+import com.badlogic.metalSlug.objetos.inimigos.Soldado;
+import com.badlogic.metalSlug.objetos.player.Player;
+import com.badlogic.metalSlug.objetos.player.Tanque;
+import com.badlogic.metalSlug.objetos.tiros.TiroCanhao;
+import com.badlogic.metalSlug.objetos.tiros.TiroPlayer;
 
 public class Jogo1 extends ApplicationAdapter implements Screen {
     private OrthographicCamera camera;

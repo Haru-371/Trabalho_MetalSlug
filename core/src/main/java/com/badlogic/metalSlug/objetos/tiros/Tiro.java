@@ -1,8 +1,9 @@
-package com.badlogic.metalSlug;
+package com.badlogic.metalSlug.objetos.tiros;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.GameObject;
+import com.badlogic.metalSlug.objetos.player.Player;
 
 public abstract class Tiro extends GameObject{
     

@@ -1,12 +1,12 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.inimigos;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.metalSlug.inimigo.texturas.TexturaBoss;
-import com.badlogic.metalSlug.inimigo.texturas.TexturaExplosao;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.player.Player;
+import com.badlogic.metalSlug.texturas.TexturaBoss;
+import com.badlogic.metalSlug.texturas.TexturaExplosao;
 
 public class Boss extends Inimigo{
     private TexturaBoss texturas;

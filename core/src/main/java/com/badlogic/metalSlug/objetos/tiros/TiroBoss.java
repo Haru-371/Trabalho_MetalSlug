@@ -1,10 +1,9 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.tiros;
 
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.metalSlug.Tiro;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.player.Player;
 
 public class TiroBoss extends Tiro{
     public float velocidadeY =200f;

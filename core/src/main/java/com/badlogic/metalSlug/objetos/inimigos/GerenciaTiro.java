@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.inimigos;
 
 import java.util.Iterator;
 
@@ -8,7 +8,8 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.TimeUtils;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.player.Player;
+import com.badlogic.metalSlug.objetos.tiros.TiroBoss;
 
 public class GerenciaTiro{
     private Array<TiroBoss> tiros;

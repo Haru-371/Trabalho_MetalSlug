@@ -1,9 +1,9 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.inimigos;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.metalSlug.GameObject;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.GameObject;
+import com.badlogic.metalSlug.objetos.player.Player;
 
 public abstract class Inimigo extends GameObject{
     protected int vida;

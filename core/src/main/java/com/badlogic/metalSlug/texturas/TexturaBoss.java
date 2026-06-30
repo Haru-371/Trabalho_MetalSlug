@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.inimigo.texturas;
+package com.badlogic.metalSlug.texturas;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;

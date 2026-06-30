@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.jogador;
+package com.badlogic.metalSlug.texturas;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;

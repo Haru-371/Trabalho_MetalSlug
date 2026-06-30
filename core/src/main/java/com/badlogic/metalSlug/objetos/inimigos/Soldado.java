@@ -1,8 +1,8 @@
-package com.badlogic.metalSlug.inimigo;
+package com.badlogic.metalSlug.objetos.inimigos;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.metalSlug.inimigo.texturas.TexturaInimigo;
-import com.badlogic.metalSlug.jogador.Player;
+import com.badlogic.metalSlug.objetos.player.Player;
+import com.badlogic.metalSlug.texturas.TexturaInimigo;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
@@ -50,7 +50,7 @@ public class Soldado extends Inimigo{
             morrer();
             return;
         }
-        if(distancia  < 200 && distanciay<50 && !assustou){
+        if(distancia  < 400 && distanciay<50 && !assustou){
             assustar();
             if(texturaespecifica.getAnimacaoAsustados().isAnimationFinished(tempoAcao)){
                 assustou = true;

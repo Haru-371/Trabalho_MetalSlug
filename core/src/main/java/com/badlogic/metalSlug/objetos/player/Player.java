@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.jogador;
+package com.badlogic.metalSlug.objetos.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
@@ -6,7 +6,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.metalSlug.GameObject;
+import com.badlogic.metalSlug.objetos.GameObject;
+import com.badlogic.metalSlug.objetos.tiros.TiroPlayer;
+import com.badlogic.metalSlug.texturas.AnimacaoMarco;
 
 public class Player extends GameObject{
     private int vidas;
@@ -68,7 +70,7 @@ public class Player extends GameObject{
     }
 
     private void trataMovimentoHorizontal(float delta) {
-        float vel = agachado ? 80f : 1000f;
+        float vel = agachado ? 80f : 400f;
         movendo = false;
 
         if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.A)) {

@@ -1,4 +1,4 @@
-package com.badlogic.metalSlug.jogador;
+package com.badlogic.metalSlug.objetos.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
@@ -7,7 +7,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.metalSlug.GameObject;
+import com.badlogic.metalSlug.objetos.GameObject;
+import com.badlogic.metalSlug.objetos.tiros.TiroCanhao;
 
 public class Tanque extends GameObject{
 
